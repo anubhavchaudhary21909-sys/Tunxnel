@@ -2,221 +2,1760 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Creator Vault – Movie Workflow</title>
+<title>Creator Vault Pro - Multi-Project</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0b0f1a;color:#e5e7eb;}
-header{background:#020617;padding:12px 16px;border-bottom:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center;}
-.container{max-width:900px;margin:auto;padding:16px;}
-.tabs{display:flex;background:#020617;border-radius:10px;overflow:hidden;margin-bottom:14px;}
-.tab{flex:1;text-align:center;padding:10px;cursor:pointer;background:#111827;}
-.tab.active{background:#2563eb}
-.panel{background:#0f172a;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:16px;}
-input,textarea{width:100%;background:#020617;border:1px solid #1f2937;color:#fff;padding:10px;border-radius:6px;margin-bottom:10px;}
-button{background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;margin-top:4px;}
-.hidden{display:none}
-small{color:#94a3b8;}
+/* ====== BASE VARIABLES ====== */
+:root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --secondary: #8b5cf6;
+    --dark: #0f172a;
+    --darker: #020617;
+    --light: #f8fafc;
+    --gray: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --border: #1e293b;
+    --radius: 10px;
+    --transition: all 0.3s ease;
+}
+
+/* ====== RESET & BASE ====== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+    color: var(--light);
+    min-height: 100vh;
+}
+
+body.light-mode {
+    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+    color: var(--darker);
+    --border: #cbd5e1;
+}
+
+/* ====== LAYOUT ====== */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: rgba(2, 6, 23, 0.95);
+    backdrop-filter: blur(10px);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    height: 100vh;
+    position: fixed;
+    overflow-y: auto;
+}
+
+.logo-container {
+    padding: 0 20px 30px;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pro-badge {
+    background: linear-gradient(45deg, var(--warning), #fbbf24);
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    margin-left: 8px;
+}
+
+/* Navigation */
+.nav-section {
+    margin-bottom: 30px;
+}
+
+.section-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--gray);
+    padding: 0 20px 10px;
+    letter-spacing: 1px;
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 16px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: var(--gray);
+    text-decoration: none;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--light);
+}
+
+.nav-item.active {
+    background: var(--primary);
+    color: white;
+}
+
+.nav-item i {
+    width: 20px;
+    text-align: center;
+}
+
+/* Projects List in Sidebar */
+.project-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    margin: 2px 16px;
+}
+
+.project-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.project-item.active {
+    background: rgba(99, 102, 241, 0.2);
+    border-left: 3px solid var(--primary);
+}
+
+.project-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.project-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.project-name {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.project-meta {
+    font-size: 0.8rem;
+    color: var(--gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 24px;
+    max-width: calc(100% - 280px);
+}
+
+.page {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====== DASHBOARD ====== */
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.stat-content h3 {
+    font-size: 1.8rem;
+    margin-bottom: 4px;
+}
+
+/* ====== PROJECTS PAGE ====== */
+.projects-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.project-card {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+}
+
+.project-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-5px);
+}
+
+.project-card.active {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.project-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.project-avatar-lg {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.project-status {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 4px 10px;
+    background: var(--success);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.project-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* ====== WORKSPACE PAGE ====== */
+.workspace-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.project-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.8);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    position: relative;
+}
+
+.project-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 300px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-top: 5px;
+    z-index: 100;
+    display: none;
+}
+
+.project-dropdown.active {
+    display: block;
+}
+
+.tab-bar {
+    display: flex;
+    background: rgba(30, 41, 59, 0.5);
+    border-radius: var(--radius);
+    padding: 6px;
+    margin-bottom: 20px;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.tab.active {
+    background: var(--primary);
+    color: white;
+}
+
+.editor-container {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    min-height: 500px;
+}
+
+.editor-content {
+    display: none;
+}
+
+.editor-content.active {
+    display: block;
+}
+
+.text-editor {
+    width: 100%;
+    min-height: 400px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    color: inherit;
+    font-family: 'Monaco', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+/* ====== TEAM PAGE ====== */
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.team-card {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: var(--transition);
+}
+
+.team-card:hover {
+    border-color: var(--primary);
+}
+
+.member-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.member-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.member-role {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    background: var(--primary);
+    color: white;
+}
+
+/* ====== SETTINGS PAGE ====== */
+.settings-section {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.setting-item:last-child {
+    border-bottom: none;
+}
+
+/* ====== BUTTONS ====== */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--success), #34d399);
+    color: white;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--danger), #f87171);
+    color: white;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+}
+
+/* ====== MODALS ====== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    backdrop-filter: blur(10px);
+}
+
+/* ====== TOAST ====== */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 16px 24px;
+    background: var(--success);
+    color: white;
+    border-radius: var(--radius);
+    z-index: 1000;
+    animation: slideInRight 0.3s ease;
+    display: none;
+    align-items: center;
+    gap: 12px;
+}
+
+.toast.active {
+    display: flex;
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* ====== RESPONSIVE ====== */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 240px;
+    }
+    .main-content {
+        margin-left: 240px;
+        max-width: calc(100% - 240px);
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+    }
+    .sidebar .nav-text,
+    .sidebar .section-title,
+    .sidebar .project-info {
+        display: none;
+    }
+    .main-content {
+        margin-left: 70px;
+        max-width: calc(100% - 70px);
+        padding: 16px;
+    }
+    .stats-grid,
+    .projects-grid,
+    .team-grid {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 </head>
 <body>
+<div class="app-container">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="logo-container">
+            <div class="logo">
+                <i class="fas fa-vault"></i>
+                <span>Vault<span class="pro-badge">PRO</span></span>
+            </div>
+        </div>
 
-<header>
-  <strong>Creator Vault</strong>
-  <div id="headerControls" class="hidden">
-    <span id="userInfo"></span>
-    <button onclick="toggleSettings()">Settings</button>
-    <button onclick="shareProject()">Share</button>
-  </div>
-</header>
+        <!-- Main Navigation -->
+        <div class="nav-section">
+            <div class="section-title">Navigation</div>
+            <div class="nav-menu">
+                <a href="#/dashboard" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="#/projects" class="nav-item" data-page="projects">
+                    <i class="fas fa-th-large"></i>
+                    <span class="nav-text">All Projects</span>
+                </a>
+                <a href="#/workspace" class="nav-item" data-page="workspace">
+                    <i class="fas fa-edit"></i>
+                    <span class="nav-text">Workspace</span>
+                </a>
+                <a href="#/team" class="nav-item" data-page="team">
+                    <i class="fas fa-users"></i>
+                    <span class="nav-text">Team</span>
+                </a>
+            </div>
+        </div>
 
-<div class="container">
+        <!-- Active Project -->
+        <div class="nav-section">
+            <div class="section-title">Active Project</div>
+            <div id="activeProjectSidebar" class="nav-menu">
+                <!-- Active project will be loaded here -->
+            </div>
+        </div>
 
-<!-- SIGN IN PANEL -->
-<div id="signinPanel" class="panel">
-  <h4>Login Options</h4>
-  <input id="nameInput" placeholder="Enter your name (new project)">
-  <button onclick="enterVault()">Generate Token & Enter</button>
-  <br>
-  <input id="tokenInput" placeholder="Enter existing token">
-  <button onclick="loginWithToken()">Login with Token</button>
-  <small>Auto-generated token for new projects. Existing token loads previous work.</small>
+        <!-- Recent Projects -->
+        <div class="nav-section">
+            <div class="section-title">Recent Projects</div>
+            <div id="recentProjects" class="nav-menu">
+                <!-- Recent projects will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="nav-section" style="margin-top: auto;">
+            <div class="nav-menu">
+                <a href="#/settings" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+                <div class="nav-item" onclick="toggleTheme()">
+                    <i class="fas fa-moon"></i>
+                    <span class="nav-text">Theme</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div class="page active" id="dashboard-page">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <p>Welcome to Creator Vault Pro - Multi-Project Edition</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-folder"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalProjects">0</h3>
+                        <p>Total Projects</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalWords">0</h3>
+                        <p>Total Words</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalMembers">0</h3>
+                        <p>Team Members</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="activeSince">-</h3>
+                        <p>Active Since</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="projects-header">
+                <h2>Quick Actions</h2>
+                <button class="btn btn-primary" onclick="showNewProjectModal()">
+                    <i class="fas fa-plus"></i> New Project
+                </button>
+            </div>
+            
+            <div class="projects-grid" id="recentProjectsGrid">
+                <!-- Recent projects will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Projects Page -->
+        <div class="page" id="projects-page">
+            <div class="projects-header">
+                <h1>All Projects</h1>
+                <div>
+                    <button class="btn btn-outline" onclick="exportAllProjects()" style="margin-right: 10px;">
+                        <i class="fas fa-download"></i> Export All
+                    </button>
+                    <button class="btn btn-primary" onclick="showNewProjectModal()">
+                        <i class="fas fa-plus"></i> New Project
+                    </button>
+                </div>
+            </div>
+            
+            <div class="projects-grid" id="allProjectsGrid">
+                <!-- All projects will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Workspace Page -->
+        <div class="page" id="workspace-page">
+            <div class="workspace-header">
+                <div>
+                    <h1 id="workspaceTitle">Workspace</h1>
+                    <p id="workspaceSubtitle">Select a project to start working</p>
+                </div>
+                
+                <div class="project-selector" onclick="toggleProjectDropdown()">
+                    <div class="project-avatar" id="currentProjectAvatar">P</div>
+                    <div class="project-info">
+                        <div class="project-name" id="currentProjectName">No Project Selected</div>
+                        <div class="project-meta" id="currentProjectMeta">Select a project</div>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                    
+                    <div class="project-dropdown" id="projectDropdown">
+                        <!-- Project dropdown will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-bar">
+                <div class="tab active" data-tab="script">Script</div>
+                <div class="tab" data-tab="image">Images</div>
+                <div class="tab" data-tab="video">Videos</div>
+                <div class="tab" data-tab="audio">Audio</div>
+                <div class="tab" data-tab="team">Team</div>
+            </div>
+            
+            <div class="editor-container">
+                <!-- Script Editor -->
+                <div class="editor-content active" id="script-editor">
+                    <textarea class="text-editor" id="scriptInput" 
+                              placeholder="Write your script here... (Auto-saves every 10 seconds)"></textarea>
+                    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <div>
+                            <small>Words: <span id="wordCount">0</span> | Chars: <span id="charCount">0</span></small>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveActiveProject()">
+                            <i class="fas fa-save"></i> Save Project
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Image Editor -->
+                <div class="editor-content" id="image-editor">
+                    <input type="text" class="text-editor" style="min-height: 50px;" id="imageInput" 
+                           placeholder="Paste image URLs (one per line)...">
+                    <div id="imagePreview" style="margin-top: 20px;"></div>
+                </div>
+                
+                <!-- Video Editor -->
+                <div class="editor-content" id="video-editor">
+                    <input type="text" class="text-editor" style="min-height: 50px;" id="videoInput" 
+                           placeholder="Paste video URLs (one per line)...">
+                    <div id="videoPreview" style="margin-top: 20px;"></div>
+                </div>
+                
+                <!-- Audio Editor -->
+                <div class="editor-content" id="audio-editor">
+                    <input type="text" class="text-editor" style="min-height: 50px;" id="audioInput" 
+                           placeholder="Paste audio URLs (one per line)...">
+                    <div id="audioPreview" style="margin-top: 20px;"></div>
+                </div>
+                
+                <!-- Team Editor -->
+                <div class="editor-content" id="team-editor">
+                    <h3>Project Team</h3>
+                    <div class="team-grid" id="projectTeamGrid" style="margin-top: 20px;">
+                        <!-- Project team members will be loaded here -->
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <input type="text" id="teamMemberInput" placeholder="Enter team member token" 
+                               style="width: calc(100% - 120px); padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit;">
+                        <button class="btn btn-primary" onclick="addTeamMemberToProject()" style="margin-left: 10px;">
+                            <i class="fas fa-user-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Page -->
+        <div class="page" id="team-page">
+            <div class="page-header">
+                <h1>Team Management</h1>
+                <p>Manage team members across all projects</p>
+            </div>
+            
+            <div class="team-grid" id="globalTeamGrid">
+                <!-- Global team members will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="page" id="settings-page">
+            <div class="page-header">
+                <h1>Settings</h1>
+                <p>Manage your account and preferences</p>
+            </div>
+            
+            <div class="settings-section">
+                <h3>User Profile</h3>
+                <div class="setting-item">
+                    <div>
+                        <strong>Your Name</strong>
+                        <p>Display name across all projects</p>
+                    </div>
+                    <input type="text" id="userNameInput" value="User" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit;">
+                </div>
+                
+                <div class="setting-item">
+                    <div>
+                        <strong>Your Token</strong>
+                        <p>Share this to get added to projects</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <code id="userToken" style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 6px; font-family: monospace;">Loading...</code>
+                        <button class="btn btn-primary" onclick="copyUserToken()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3>Data Management</h3>
+                <div class="setting-item">
+                    <div>
+                        <strong>Export All Data</strong>
+                        <p>Backup all projects and settings</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="exportAllData()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+                
+                <div class="setting-item">
+                    <div>
+                        <strong>Import Data</strong>
+                        <p>Restore from backup</p>
+                    </div>
+                    <button class="btn btn-outline" onclick="importData()">
+                        <i class="fas fa-upload"></i> Import
+                    </button>
+                </div>
+                
+                <div class="setting-item">
+                    <div>
+                        <strong>Clear All Data</strong>
+                        <p>Delete all projects and reset</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="clearAllData()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
 </div>
 
-<!-- APP PANEL -->
-<div id="appPanel" class="hidden">
-<div class="tabs">
-  <div class="tab active" onclick="openTab(0)">Script</div>
-  <div class="tab" onclick="openTab(1)">Image</div>
-  <div class="tab" onclick="openTab(2)">Video</div>
-  <div class="tab" onclick="openTab(3)">Song</div>
+<!-- New Project Modal -->
+<div class="modal" id="newProjectModal">
+    <div class="modal-content">
+        <h2 style="margin-bottom: 20px;">Create New Project</h2>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Project Name</label>
+            <input type="text" id="newProjectName" placeholder="Enter project name" 
+                   style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Description (Optional)</label>
+            <textarea id="newProjectDesc" placeholder="Project description" rows="3"
+                      style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit; resize: vertical;"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button class="btn btn-primary" onclick="createNewProject()" style="flex: 1;">
+                <i class="fas fa-check"></i> Create Project
+            </button>
+            <button class="btn" onclick="hideNewProjectModal()" style="flex: 1; background: rgba(255,255,255,0.1);">
+                Cancel
+            </button>
+        </div>
+    </div>
 </div>
 
-<div class="panel">
-<div class="tabContent">
-  <textarea id="scriptInput" rows="8" placeholder="Write your script"></textarea>
-</div>
-<div class="tabContent hidden">
-  <input id="imageInput" placeholder="Paste image URL (ImgBB)">
-</div>
-<div class="tabContent hidden">
-  <input id="videoInput" placeholder="Paste video / scene URL">
-</div>
-<div class="tabContent hidden">
-  <input id="songInput" placeholder="Paste song / BGM URL">
-</div>
-<button onclick="saveProject()">Save</button>
-</div>
-</div>
-
-<!-- SETTINGS PANEL -->
-<div id="settingsPanel" class="hidden panel">
-  <h3>Settings</h3>
-  <p><strong>Token:</strong> <span id="tokenText"></span></p>
-  <button onclick="resetName()">Reset Name</button><br><br>
-  <button onclick="newToken()">New Token / New Project</button><br><br>
-  <button onclick="logout()" style="background:#dc2626">Logout</button>
-</div>
-
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Success!</span>
 </div>
 
 <script>
-const tabs=document.querySelectorAll(".tab");
-const contents=document.querySelectorAll(".tabContent");
+// ====== MULTI-PROJECT ARCHITECTURE ======
+// Core Data Structure
+let userData = {
+    id: null,
+    name: "User",
+    token: null,
+    settings: {
+        theme: "dark",
+        autoSave: true,
+        autoSaveInterval: 10000
+    },
+    recentProjects: [],
+    created: null
+};
 
-let user=null;
-let project={script:"",image:"",video:"",song:""};
+let projects = []; // Array of project objects
+let activeProjectId = null;
 
-function openTab(i){
-  tabs.forEach(t=>t.classList.remove("active"));
-  contents.forEach(c=>c.classList.add("hidden"));
-  tabs[i].classList.add("active");
-  contents[i].classList.remove("hidden");
+// ====== INITIALIZATION ======
+function initializeApp() {
+    loadUserData();
+    loadProjects();
+    initRouting();
+    setupEventListeners();
+    updateUI();
+    startAutoSave();
 }
 
-function generateToken(){
-  return "CV-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+function loadUserData() {
+    const savedUser = localStorage.getItem('cv_user');
+    if (savedUser) {
+        userData = JSON.parse(savedUser);
+    } else {
+        // Create new user
+        userData.id = generateToken();
+        userData.token = generateToken();
+        userData.created = new Date().toISOString();
+        saveUserData();
+    }
+    
+    // Update UI
+    document.getElementById('userNameInput').value = userData.name;
+    document.getElementById('userToken').textContent = userData.token;
 }
 
-// New project login
-function enterVault(){
-  const name=nameInput.value.trim();
-  if(!name) return alert("Enter name");
-
-  const token=generateToken();
-  user={name,token};
-  localStorage.setItem("cv_user",JSON.stringify(user));
-  localStorage.setItem("cv_"+token,JSON.stringify(project));
-
-  loadApp();
+function loadProjects() {
+    const savedProjects = localStorage.getItem('cv_projects');
+    if (savedProjects) {
+        projects = JSON.parse(savedProjects);
+    }
+    
+    // Set active project if none
+    if (projects.length > 0 && !activeProjectId) {
+        activeProjectId = projects[0].id;
+    }
 }
 
-// Login with existing token
-function loginWithToken(){
-  const token=tokenInput.value.trim();
-  if(!token) return alert("Enter token");
-
-  const savedProject=localStorage.getItem("cv_"+token);
-  if(!savedProject) return alert("Token not found");
-
-  const namePrompt=prompt("Enter your name for this session");
-  if(!namePrompt) return;
-
-  user={name:namePrompt,token:token};
-  localStorage.setItem("cv_user",JSON.stringify(user));
-  project=JSON.parse(savedProject);
-
-  loadApp();
+function saveUserData() {
+    localStorage.setItem('cv_user', JSON.stringify(userData));
 }
 
-function loadApp(){
-  signinPanel.classList.add("hidden");
-  appPanel.classList.remove("hidden");
-  headerControls.classList.remove("hidden");
-  settingsPanel.classList.add("hidden");
-
-  userInfo.innerText=user.name;
-  tokenText.innerText=user.token;
-
-  scriptInput.value=project.script;
-  imageInput.value=project.image;
-  videoInput.value=project.video;
-  songInput.value=project.song;
+function saveProjects() {
+    localStorage.setItem('cv_projects', JSON.stringify(projects));
 }
 
-// Save project
-function saveProject(){
-  project.script=scriptInput.value;
-  project.image=imageInput.value;
-  project.video=videoInput.value;
-  project.song=songInput.value;
-  localStorage.setItem("cv_"+user.token,JSON.stringify(project));
-  alert("Saved");
+function generateToken() {
+    return 'cv_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
 }
 
-// Toggle settings
-function toggleSettings(){
-  settingsPanel.classList.toggle("hidden");
+// ====== PROJECT MANAGEMENT ======
+function createNewProject() {
+    const name = document.getElementById('newProjectName').value.trim();
+    const description = document.getElementById('newProjectDesc').value.trim();
+    
+    if (!name) {
+        showToast('Please enter a project name', 'error');
+        return;
+    }
+    
+    const project = {
+        id: generateToken(),
+        name: name,
+        description: description,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: userData.id,
+        active: true,
+        
+        // Project content
+        script: "",
+        images: [],
+        videos: [],
+        audio: [],
+        
+        // Team management
+        team: [{
+            id: userData.id,
+            name: userData.name,
+            role: "owner",
+            joined: new Date().toISOString(),
+            token: userData.token
+        }],
+        
+        // Settings
+        settings: {
+            autoSave: true
+        },
+        
+        // Metadata
+        stats: {
+            wordCount: 0,
+            lastEdited: null,
+            editCount: 0
+        }
+    };
+    
+    projects.push(project);
+    activeProjectId = project.id;
+    
+    // Add to user's recent projects
+    userData.recentProjects.unshift(project.id);
+    if (userData.recentProjects.length > 10) {
+        userData.recentProjects = userData.recentProjects.slice(0, 10);
+    }
+    
+    saveProjects();
+    saveUserData();
+    hideNewProjectModal();
+    updateUI();
+    navigateTo('#/workspace');
+    
+    showToast(`Project "${name}" created successfully!`);
 }
 
-function resetName(){
-  const n=prompt("New name");
-  if(!n) return;
-  user.name=n;
-  localStorage.setItem("cv_user",JSON.stringify(user));
-  userInfo.innerText=n;
+function getActiveProject() {
+    return projects.find(p => p.id === activeProjectId);
 }
 
-function newToken(){
-  if(!confirm("Create new token and clear project?")) return;
-  user.token=generateToken();
-  project={script:"",image:"",video:"",song:""};
-  localStorage.setItem("cv_user",JSON.stringify(user));
-  localStorage.setItem("cv_"+user.token,JSON.stringify(project));
-  loadApp();
+function setActiveProject(projectId) {
+    const project = projects.find(p => p.id === projectId);
+    if (!project) return;
+    
+    activeProjectId = projectId;
+    
+    // Update recent projects
+    const recentIndex = userData.recentProjects.indexOf(projectId);
+    if (recentIndex > -1) {
+        userData.recentProjects.splice(recentIndex, 1);
+    }
+    userData.recentProjects.unshift(projectId);
+    if (userData.recentProjects.length > 10) {
+        userData.recentProjects = userData.recentProjects.slice(0, 10);
+    }
+    
+    saveUserData();
+    updateUI();
+    showToast(`Switched to "${project.name}"`);
 }
 
-function logout(){
-  localStorage.removeItem("cv_user");
-  location.reload();
+function deleteProject(projectId) {
+    if (!confirm('Are you sure you want to delete this project? This cannot be undone.')) {
+        return;
+    }
+    
+    const projectIndex = projects.findIndex(p => p.id === projectId);
+    if (projectIndex === -1) return;
+    
+    const projectName = projects[projectIndex].name;
+    projects.splice(projectIndex, 1);
+    
+    // Remove from recent projects
+    userData.recentProjects = userData.recentProjects.filter(id => id !== projectId);
+    
+    // If deleting active project, switch to another
+    if (activeProjectId === projectId && projects.length > 0) {
+        activeProjectId = projects[0].id;
+    } else if (projects.length === 0) {
+        activeProjectId = null;
+    }
+    
+    saveProjects();
+    saveUserData();
+    updateUI();
+    
+    showToast(`Project "${projectName}" deleted`);
 }
 
-// Share current project (read-only)
-function shareProject(){
-  saveProject(); 
-  const data=encodeURIComponent(btoa(JSON.stringify(project)));
-  const link=location.origin+location.pathname+"?share="+data;
-  prompt("Share this project (read-only):",link);
+function duplicateProject(projectId) {
+    const original = projects.find(p => p.id === projectId);
+    if (!original) return;
+    
+    const duplicate = {
+        ...JSON.parse(JSON.stringify(original)),
+        id: generateToken(),
+        name: `${original.name} (Copy)`,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    };
+    
+    projects.push(duplicate);
+    activeProjectId = duplicate.id;
+    
+    // Add to recent projects
+    userData.recentProjects.unshift(duplicate.id);
+    if (userData.recentProjects.length > 10) {
+        userData.recentProjects = userData.recentProjects.slice(0, 10);
+    }
+    
+    saveProjects();
+    saveUserData();
+    updateUI();
+    
+    showToast(`Project duplicated as "${duplicate.name}"`);
 }
 
-// Open shared project from URL
-const params=new URLSearchParams(location.search);
-if(params.has("share")){
-  const sharedData=params.get("share");
-  try{
-    const sharedProject=JSON.parse(atob(decodeURIComponent(sharedData)));
-    project=sharedProject;
-    signinPanel.classList.add("hidden");
-    appPanel.classList.remove("hidden");
-    headerControls.classList.add("hidden"); // hide settings
-    scriptInput.value=project.script;
-    imageInput.value=project.image;
-    videoInput.value=project.video;
-    songInput.value=project.song;
-    alert("Opened shared project (read-only). You cannot save changes.");
-  }catch(e){
-    alert("Invalid shared project link");
-  }
+// ====== PROJECT CONTENT MANAGEMENT ======
+function saveActiveProject() {
+    const project = getActiveProject();
+    if (!project) {
+        showToast('No active project', 'error');
+        return;
+    }
+    
+    project.script = document.getElementById('scriptInput').value || "";
+    project.images = document.getElementById('imageInput').value.split('\n').filter(url => url.trim());
+    project.videos = document.getElementById('videoInput').value.split('\n').filter(url => url.trim());
+    project.audio = document.getElementById('audioInput').value.split('\n').filter(url => url.trim());
+    
+    project.updatedAt = new Date().toISOString();
+    project.stats.wordCount = countWords(project.script);
+    project.stats.lastEdited = new Date().toISOString();
+    project.stats.editCount = (project.stats.editCount || 0) + 1;
+    
+    saveProjects();
+    updateProjectStats();
+    showToast('Project saved successfully!');
 }
 
-// Auto-login if previous user
-const existing=JSON.parse(localStorage.getItem("cv_user"));
-if(existing && !params.has("share")){
-  user=existing;
-  project=JSON.parse(localStorage.getItem("cv_"+user.token))||project;
-  loadApp();
+function loadActiveProjectContent() {
+    const project = getActiveProject();
+    if (!project) {
+        document.getElementById('scriptInput').value = "";
+        document.getElementById('imageInput').value = "";
+        document.getElementById('videoInput').value = "";
+        document.getElementById('audioInput').value = "";
+        return;
+    }
+    
+    document.getElementById('scriptInput').value = project.script || "";
+    document.getElementById('imageInput').value = project.images?.join('\n') || "";
+    document.getElementById('videoInput').value = project.videos?.join('\n') || "";
+    document.getElementById('audioInput').value = project.audio?.join('\n') || "";
+    
+    updateProjectStats();
 }
+
+function updateProjectStats() {
+    const project = getActiveProject();
+    if (!project) return;
+    
+    const script = project.script || "";
+    const words = countWords(script);
+    const chars = script.length;
+    
+    document.getElementById('wordCount').textContent = words;
+    document.getElementById('charCount').textContent = chars;
+    
+    // Update project stats
+    project.stats.wordCount = words;
+}
+
+function countWords(text) {
+    return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+// ====== TEAM MANAGEMENT ======
+function addTeamMemberToProject() {
+    const project = getActiveProject();
+    if (!project) {
+        showToast('No active project', 'error');
+        return;
+    }
+    
+    const tokenInput = document.getElementById('teamMemberInput');
+    const token = tokenInput.value.trim();
+    
+    if (!token) {
+        showToast('Please enter a team member token', 'error');
+        return;
+    }
+    
+    // Check if member already exists
+    if (project.team.some(member => member.token === token)) {
+        showToast('Team member already exists', 'error');
+        return;
+    }
+    
+    // In a real app, you would validate the token
+    // For demo, ask for name
+    const name = prompt("Enter team member's name:");
+    if (!name) return;
+    
+    project.team.push({
+        id: generateToken(),
+        name: name,
+        role: "editor",
+        joined: new Date().toISOString(),
+        token: token
+    });
+    
+    saveProjects();
+    updateUI();
+    tokenInput.value = "";
+    
+    showToast(`${name} added to project team`);
+}
+
+// ====== UI UPDATES ======
+function updateUI() {
+    // Update dashboard stats
+    document.getElementById('totalProjects').textContent = projects.length;
+    
+    const totalWords = projects.reduce((sum, p) => sum + (p.stats?.wordCount || 0), 0);
+    document.getElementById('totalWords').textContent = totalWords.toLocaleString();
+    
+    // Update active project display
+    updateActiveProjectDisplay();
+    
+    // Update project lists
+    updateProjectLists();
+    
+    // Update workspace
+    updateWorkspace();
+}
+
+function updateActiveProjectDisplay() {
+    const project = getActiveProject();
+    const container = document.getElementById('activeProjectSidebar');
+    
+    if (!project) {
+        container.innerHTML = `
+            <div class="project-item" onclick="showNewProjectModal()">
+                <div class="project-avatar">+</div>
+                <div class="project-info">
+                    <div class="project-name">No Active Project</div>
+                    <div class="project-meta">Click to create one</div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = `
+        <div class="project-item active">
+            <div class="project-avatar">${project.name.charAt(0).toUpperCase()}</div>
+            <div class="project-info">
+                <div class="project-name">${project.name}</div>
+                <div class="project-meta">${formatDate(project.updatedAt)}</div>
+            </div>
+        </div>
+    `;
+    
+    // Update workspace title
+    document.getElementById('workspaceTitle').textContent = project.name;
+    document.getElementById('workspaceSubtitle').textContent = project.description || "Project workspace";
+    document.getElementById('currentProjectName').textContent = project.name;
+    document.getElementById('currentProjectMeta').textContent = `${project.team?.length || 1} members • ${formatDate(project.updatedAt)}`;
+    document.getElementById('currentProjectAvatar').textContent = project.name.charAt(0).toUpperCase();
+}
+
+function updateProjectLists() {
+    // Update recent projects in sidebar
+    const recentContainer = document.getElementById('recentProjects');
+    recentContainer.innerHTML = '';
+    
+    userData.recentProjects.slice(0, 5).forEach(projectId => {
+        const project = projects.find(p => p.id === projectId);
+        if (!project) return;
+        
+        const item = document.createElement('div');
+        item.className = 'project-item' + (activeProjectId === projectId ? ' active' : '');
+        item.onclick = () => setActiveProject(projectId);
+        item.innerHTML = `
+            <div class="project-avatar">${project.name.charAt(0).toUpperCase()}</div>
+            <div class="project-info">
+                <div class="project-name">${project.name}</div>
+                <div class="project-meta">${formatDate(project.updatedAt)}</div>
+            </div>
+        `;
+        recentContainer.appendChild(item);
+    });
+    
+    // Update recent projects grid
+    const recentGrid = document.getElementById('recentProjectsGrid');
+    recentGrid.innerHTML = '';
+    
+    userData.recentProjects.slice(0, 4).forEach(projectId => {
+        const project = projects.find(p => p.id === projectId);
+        if (!project) return;
+        
+        recentGrid.appendChild(createProjectCard(project));
+    });
+    
+    // Update all projects grid
+    const allGrid = document.getElementById('allProjectsGrid');
+    allGrid.innerHTML = '';
+    
+    projects.forEach(project => {
+        allGrid.appendChild(createProjectCard(project, true));
+    });
+    
+    // Update project dropdown
+    updateProjectDropdown();
+}
+
+function createProjectCard(project, showActions = false) {
+    const card = document.createElement('div');
+    card.className = 'project-card' + (activeProjectId === project.id ? ' active' : '');
+    card.onclick = () => setActiveProject(project.id);
+    
+    const isActive = activeProjectId === project.id;
+    
+    card.innerHTML = `
+        ${isActive ? '<div class="project-status">Active</div>' : ''}
+        <div class="project-card-header">
+            <div class="project-avatar-lg">${project.name.charAt(0).toUpperCase()}</div>
+            <div>
+                <h3>${project.name}</h3>
+                <p style="color: var(--gray); margin-top: 5px;">${project.description || 'No description'}</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <small style="color: var(--gray);">
+                    <i class="fas fa-users"></i> ${project.team?.length || 1} members •
+                    <i class="fas fa-edit"></i> ${formatDate(project.updatedAt)}
+                </small>
+            </div>
+            <div>
+                <small style="color: var(--gray);">
+                    <i class="fas fa-file-word"></i> ${project.stats?.wordCount || 0} words
+                </small>
+            </div>
+        </div>
+        
+        ${showActions ? `
+            <div class="project-actions">
+                <button class="btn" onclick="event.stopPropagation(); setActiveProject('${project.id}'); navigateTo('#/workspace');" 
+                        style="padding: 8px 16px; font-size: 0.9rem;">
+                    <i class="fas fa-edit"></i> Open
+                </button>
+                <button class="btn" onclick="event.stopPropagation(); duplicateProject('${project.id}');" 
+                        style="padding: 8px 16px; font-size: 0.9rem; background: rgba(255,255,255,0.1);">
+                    <i class="fas fa-copy"></i> Duplicate
+                </button>
+                ${project.team?.some(m => m.role === 'owner' && m.id === userData.id) ? `
+                    <button class="btn" onclick="event.stopPropagation(); deleteProject('${project.id}');" 
+                            style="padding: 8px 16px; font-size: 0.9rem; background: var(--danger);">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                ` : ''}
+            </div>
+        ` : ''}
+    `;
+    
+    return card;
+}
+
+function updateProjectDropdown() {
+    const dropdown = document.getElementById('projectDropdown');
+    dropdown.innerHTML = '';
+    
+    projects.forEach(project => {
+        const item = document.createElement('div');
+        item.className = 'project-item' + (activeProjectId === project.id ? ' active' : '');
+        item.onclick = () => {
+            setActiveProject(project.id);
+            toggleProjectDropdown();
+        };
+        item.innerHTML = `
+            <div class="project-avatar">${project.name.charAt(0).toUpperCase()}</div>
+            <div class="project-info">
+                <div class="project-name">${project.name}</div>
+                <div class="project-meta">${project.team?.length || 1} members</div>
+            </div>
+        `;
+        dropdown.appendChild(item);
+    });
+    
+    // Add "New Project" option
+    const newItem = document.createElement('div');
+    newItem.className = 'project-item';
+    newItem.onclick = () => {
+        toggleProjectDropdown();
+        showNewProjectModal();
+    };
+    newItem.innerHTML = `
+        <div class="project-avatar" style="background: var(--success);">+</div>
+        <div class="project-info">
+            <div class="project-name">New Project</div>
+            <div class="project-meta">Create a new project</div>
+        </div>
+    `;
+    dropdown.appendChild(newItem);
+}
+
+function updateWorkspace() {
+    loadActiveProjectContent();
+    
+    // Update team display
+    const project = getActiveProject();
+    const teamGrid = document.getElementById('projectTeamGrid');
+    if (teamGrid && project) {
+        teamGrid.innerHTML = '';
+        project.team?.forEach(member => {
+            const card = document.createElement('div');
+            card.className = 'team-card';
+            card.innerHTML = `
+                <div class="member-header">
+                    <div class="member-avatar">${member.name.charAt(0).toUpperCase()}</div>
+                    <div style="flex: 1;">
+                        <h4>${member.name}</h4>
+                        <small>${member.role} • Joined ${formatDate(member.joined)}</small>
+                    </div>
+                    <div class="member-role">${member.role.toUpperCase()}</div>
+                </div>
+                ${member.id === userData.id ? `
+                    <div style="margin-top: 10px;">
+                        <small>That's you!</small>
+                    </div>
+                ` : ''}
+            `;
+            teamGrid.appendChild(card);
+        });
+    }
+}
+
+// ====== ROUTING ======
+function initRouting() {
+    window.addEventListener('hashchange', handleRoute);
+    handleRoute();
+}
+
+function handleRoute() {
+    const hash = window.location.hash || '#/dashboard';
+    const page = hash.split('/')[1] || 'dashboard';
+    
+    // Update active nav
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    const navItem = document.querySelector(`[data-page="${page}"]`);
+    if (navItem) navItem.classList.add('active');
+    
+    // Show active page
+    document.querySelectorAll('.page').forEach(pageEl => {
+        pageEl.classList.remove('active');
+    });
+    
+    const pageElement = document.getElementById(`${page}-page`);
+    if (pageElement) pageElement.classList.add('active');
+    
+    // Page-specific setup
+    switch(page) {
+        case 'workspace':
+            updateWorkspace();
+            break;
+    }
+}
+
+function navigateTo(hash) {
+    window.location.hash = hash;
+}
+
+// ====== MODAL CONTROLS ======
+function showNewProjectModal() {
+    document.getElementById('newProjectModal').classList.add('active');
+    document.getElementById('newProjectName').focus();
+}
+
+function hideNewProjectModal() {
+    document.getElementById('newProjectModal').classList.remove('active');
+    document.getElementById('newProjectName').value = '';
+    document.getElementById('newProjectDesc').value = '';
+}
+
+function toggleProjectDropdown() {
+    document.getElementById('projectDropdown').classList.toggle('active');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.project-selector')) {
+        document.getElementById('projectDropdown').classList.remove('active');
+    }
+});
+
+// ====== TAB MANAGEMENT ======
+function setupEventListeners() {
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            const tabName = this.dataset.tab;
+            
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // Show active editor
+            document.querySelectorAll('.editor-content').forEach(editor => {
+                editor.classList.remove('active');
+            });
+            
+            const editor = document.getElementById(`${tabName}-editor`);
+            if (editor) editor.classList.add('active');
+        });
+    });
+    
+    // Auto-save on script input
+    const scriptInput = document.getElementById('scriptInput');
+    if (scriptInput) {
+        scriptInput.addEventListener('input', function() {
+            updateProjectStats();
+        });
+    }
+    
+    // Close modals with Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            hideNewProjectModal();
+            document.getElementById('projectDropdown').classList.remove('active');
+        }
+    });
+}
+
+// ====== AUTO-SAVE ======
+function startAutoSave() {
+    setInterval(() => {
+        const project = getActiveProject();
+        if (project && project.settings?.autoSave !== false) {
+            saveActiveProject();
+        }
+    }, userData.settings.autoSaveInterval || 10000);
+}
+
+// ====== UTILITY FUNCTIONS ======
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const messageEl = document.getElementById('toastMessage');
+    
+    messageEl.textContent = message;
+    
+    // Set color based on type
+    const colors = {
+        success: '#10b981',
+        error: '#ef4444',
+        warning: '#f59e0b'
+    };
+    
+    toast.style.background = colors[type] || colors.success;
+    toast.classList.add('active');
+    
+    setTimeout(() => {
+        toast.classList.remove('active');
+    }, 3000);
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'Never';
+    
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+    
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    
+    return date.toLocaleDateString();
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+    userData.settings.theme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+    saveUserData();
+}
+
+function copyUserToken() {
+    navigator.clipboard.writeText(userData.token);
+    showToast('Token copied to clipboard!');
+}
+
+function exportAllProjects() {
+    const data = {
+        user: userData,
+        projects: projects,
+        exported: new Date().toISOString(),
+        version: '1.0'
+    };
+    
+    const dataStr = JSON.stringify(data, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(dataBlob);
+    link.download = `creator-vault-backup-${Date.now()}.json`;
+    link.click();
+    
+    showToast('All projects exported!');
+}
+
+function exportAllData() {
+    exportAllProjects();
+}
+
+function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                
+                if (data.projects && Array.isArray(data.projects)) {
+                    projects = data.projects;
+                    saveProjects();
+                    
+                    if (data.user) {
+                        userData = { ...userData, ...data.user };
+                        saveUserData();
+                    }
+                    
+                    updateUI();
+                    showToast('Data imported successfully!');
+                } else {
+                    showToast('Invalid backup file', 'error');
+                }
+            } catch (err) {
+                showToast('Error importing data', 'error');
+            }
+        };
+        
+        reader.readAsText(file);
+    };
+    
+    input.click();
+}
+
+function clearAllData() {
+    if (!confirm('Are you sure you want to clear ALL data? This cannot be undone!')) {
+        return;
+    }
+    
+    localStorage.clear();
+    projects = [];
+    activeProjectId = null;
+    
+    // Reset user data
+    userData = {
+        id: generateToken(),
+        name: "User",
+        token: generateToken(),
+        settings: {
+            theme: "dark",
+            autoSave: true,
+            autoSaveInterval: 10000
+        },
+        recentProjects: [],
+        created: new Date().toISOString()
+    };
+    
+    saveUserData();
+    updateUI();
+    
+    showToast('All data cleared. Starting fresh!');
+}
+
+// ====== INITIALIZE APP ======
+document.addEventListener('DOMContentLoaded', initializeApp);
 </script>
-
 </body>
 </html>
+  
