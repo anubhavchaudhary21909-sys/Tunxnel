@@ -2,205 +2,221 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Cinematic Scene Vault</title>
+<title>Creator Vault – Movie Workflow</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
-body {
-  margin:0;
-  font-family: 'Arial', sans-serif;
-  background: linear-gradient(135deg,#0f1118,#1f2233);
-  color: #eee;
-}
-header {
-  padding: 20px;
-  text-align: center;
-  font-size: 26px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  background: linear-gradient(to right,#0f1118,#1f2233);
-  border-bottom: 2px solid #3b82f6;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.6);
-}
-.container {
-  max-width: 900px;
-  margin:auto;
-  padding:20px;
-}
-input, textarea, button, select {
-  width:100%;
-  padding:10px;
-  margin-bottom:12px;
-  background:#1b1f34;
-  color:#eee;
-  border:1px solid #2b2f45;
-  border-radius:10px;
-  font-size:14px;
-}
-button {
-  background:#3b82f6;
-  border:none;
-  font-weight:bold;
-  cursor:pointer;
-  transition:0.2s;
-}
-button:hover {opacity:0.9;}
-.card {
-  background:#181c2e;
-  border:1px solid #2b2f45;
-  border-radius:14px;
-  padding:16px;
-  margin-bottom:16px;
-  box-shadow:0 8px 20px rgba(0,0,0,0.6);
-  transition:0.2s;
-  display:flex;
-  gap:12px;
-}
-.card:hover {
-  transform:translateY(-2px);
-}
-.card img {
-  width:150px;
-  height:100px;
-  object-fit:cover;
-  border-radius:8px;
-}
-.card-content { flex:1; }
-.card-content strong { color:#3b82f6; }
-.tag {
-  display:inline-block;
-  background:#2b2f45;
-  padding:4px 10px;
-  border-radius:6px;
-  font-size:12px;
-  margin:4px 4px 0 0;
-}
-#shareLink { background:#10b981;}
-#search { margin:20px 0; padding:12px; font-size:15px;}
-.dragging { opacity:0.5; }
+body{margin:0;font-family:Arial,sans-serif;background:#0b0f1a;color:#e5e7eb;}
+header{background:#020617;padding:12px 16px;border-bottom:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center;}
+.container{max-width:900px;margin:auto;padding:16px;}
+.tabs{display:flex;background:#020617;border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.tab{flex:1;text-align:center;padding:10px;cursor:pointer;background:#111827;}
+.tab.active{background:#2563eb}
+.panel{background:#0f172a;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:16px;}
+input,textarea{width:100%;background:#020617;border:1px solid #1f2937;color:#fff;padding:10px;border-radius:6px;margin-bottom:10px;}
+button{background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;margin-top:4px;}
+.hidden{display:none}
+small{color:#94a3b8;}
 </style>
 </head>
 <body>
-<header>Cinematic Scene Vault</header>
+
+<header>
+  <strong>Creator Vault</strong>
+  <div id="headerControls" class="hidden">
+    <span id="userInfo"></span>
+    <button onclick="toggleSettings()">Settings</button>
+    <button onclick="shareProject()">Share</button>
+  </div>
+</header>
+
 <div class="container">
 
-<input id="title" placeholder="Scene Title">
-<textarea id="content" rows="3" placeholder="Scene Description / Dialogue / Notes"></textarea>
-<input id="imageUrl" placeholder="Scene Image URL (optional)">
-<input id="tags" placeholder="Tags (comma separated)">
-<select id="sceneType">
-  <option value="Intro">Intro</option>
-  <option value="Action">Action</option>
-  <option value="Emotional">Emotional</option>
-  <option value="Twist">Twist</option>
-  <option value="Climax">Climax</option>
-</select>
-<select id="sceneMood">
-  <option value="Tension">Tension</option>
-  <option value="Calm">Calm</option>
-  <option value="Dark">Dark</option>
-  <option value="Emotional">Emotional</option>
-</select>
-<input id="duration" placeholder="Duration (seconds)">
-<input id="cameraNotes" placeholder="Camera / Cinematic Notes">
-<button onclick="saveScene()">Add Scene</button>
-<button id="shareLink" onclick="generateShareLink()">Generate Share Link</button>
-<input id="search" placeholder="Search scenes..." oninput="renderScenes()">
-<div id="scenes"></div>
+<!-- SIGN IN PANEL -->
+<div id="signinPanel" class="panel">
+  <h4>Login Options</h4>
+  <input id="nameInput" placeholder="Enter your name (new project)">
+  <button onclick="enterVault()">Generate Token & Enter</button>
+  <br>
+  <input id="tokenInput" placeholder="Enter existing token">
+  <button onclick="loginWithToken()">Login with Token</button>
+  <small>Auto-generated token for new projects. Existing token loads previous work.</small>
+</div>
+
+<!-- APP PANEL -->
+<div id="appPanel" class="hidden">
+<div class="tabs">
+  <div class="tab active" onclick="openTab(0)">Script</div>
+  <div class="tab" onclick="openTab(1)">Image</div>
+  <div class="tab" onclick="openTab(2)">Video</div>
+  <div class="tab" onclick="openTab(3)">Song</div>
+</div>
+
+<div class="panel">
+<div class="tabContent">
+  <textarea id="scriptInput" rows="8" placeholder="Write your script"></textarea>
+</div>
+<div class="tabContent hidden">
+  <input id="imageInput" placeholder="Paste image URL (ImgBB)">
+</div>
+<div class="tabContent hidden">
+  <input id="videoInput" placeholder="Paste video / scene URL">
+</div>
+<div class="tabContent hidden">
+  <input id="songInput" placeholder="Paste song / BGM URL">
+</div>
+<button onclick="saveProject()">Save</button>
+</div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settingsPanel" class="hidden panel">
+  <h3>Settings</h3>
+  <p><strong>Token:</strong> <span id="tokenText"></span></p>
+  <button onclick="resetName()">Reset Name</button><br><br>
+  <button onclick="newToken()">New Token / New Project</button><br><br>
+  <button onclick="logout()" style="background:#dc2626">Logout</button>
+</div>
+
 </div>
 
 <script>
-let vault = [];
+const tabs=document.querySelectorAll(".tab");
+const contents=document.querySelectorAll(".tabContent");
 
-function loadVaultFromURL(){
-  const params = new URLSearchParams(window.location.search);
-  if(params.has('data')){
-    try { vault = JSON.parse(atob(params.get('data'))); } catch(e){ console.error(e); }
-  } else { vault = JSON.parse(localStorage.getItem('movieVault')) || []; }
-}
-loadVaultFromURL();
+let user=null;
+let project={script:"",image:"",video:"",song:""};
 
-function saveScene(){
-  const scene={
-    id:Date.now(),
-    title:document.getElementById("title").value.trim(),
-    content:document.getElementById("content").value.trim(),
-    imageUrl:document.getElementById("imageUrl").value.trim(),
-    tags:document.getElementById("tags").value.trim(),
-    sceneType:document.getElementById("sceneType").value,
-    sceneMood:document.getElementById("sceneMood").value,
-    duration:document.getElementById("duration").value.trim(),
-    cameraNotes:document.getElementById("cameraNotes").value.trim()
-  };
-  if(!scene.content) return;
-  vault.unshift(scene);
-  localStorage.setItem('movieVault', JSON.stringify(vault));
-  clearInputs();
-  renderScenes();
+function openTab(i){
+  tabs.forEach(t=>t.classList.remove("active"));
+  contents.forEach(c=>c.classList.add("hidden"));
+  tabs[i].classList.add("active");
+  contents[i].classList.remove("hidden");
 }
 
-function clearInputs(){
-  document.getElementById("title").value="";
-  document.getElementById("content").value="";
-  document.getElementById("imageUrl").value="";
-  document.getElementById("tags").value="";
-  document.getElementById("sceneType").value="Intro";
-  document.getElementById("sceneMood").value="Tension";
-  document.getElementById("duration").value="";
-  document.getElementById("cameraNotes").value="";
+function generateToken(){
+  return "CV-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
 }
 
-function deleteScene(id){
-  vault=vault.filter(s=>s.id!==id);
-  localStorage.setItem('movieVault',JSON.stringify(vault));
-  renderScenes();
+// New project login
+function enterVault(){
+  const name=nameInput.value.trim();
+  if(!name) return alert("Enter name");
+
+  const token=generateToken();
+  user={name,token};
+  localStorage.setItem("cv_user",JSON.stringify(user));
+  localStorage.setItem("cv_"+token,JSON.stringify(project));
+
+  loadApp();
 }
 
-function renderScenes(){
-  const search=document.getElementById("search").value.toLowerCase();
-  const div=document.getElementById("scenes");
-  div.innerHTML="";
-  vault.filter(s=>s.title.toLowerCase().includes(search)||s.content.toLowerCase().includes(search)||s.tags.toLowerCase().includes(search))
-  .forEach(s=>{
-    div.innerHTML+=`
-      <div class="card" draggable="true" ondragstart="dragStart(event,${s.id})">
-        ${s.imageUrl?`<img src="${s.imageUrl}" alt="scene image">`:""}
-        <div class="card-content">
-          ${s.title?`<strong>${s.title}</strong><br>`:""}
-          <div><strong>Type:</strong>${s.sceneType} | <strong>Mood:</strong>${s.sceneMood} | <strong>Duration:</strong>${s.duration?s.duration+'s':"-"}</div>
-          <div>${s.content}</div>
-          ${s.cameraNotes?`<div><strong>Camera:</strong>${s.cameraNotes}</div>`:""}
-          ${s.tags?`<div class="tag">${s.tags}</div>`:""}
-          <div class="actions"><button onclick="deleteScene(${s.id})">Delete</button></div>
-        </div>
-      </div>`;
-  });
+// Login with existing token
+function loginWithToken(){
+  const token=tokenInput.value.trim();
+  if(!token) return alert("Enter token");
+
+  const savedProject=localStorage.getItem("cv_"+token);
+  if(!savedProject) return alert("Token not found");
+
+  const namePrompt=prompt("Enter your name for this session");
+  if(!namePrompt) return;
+
+  user={name:namePrompt,token:token};
+  localStorage.setItem("cv_user",JSON.stringify(user));
+  project=JSON.parse(savedProject);
+
+  loadApp();
 }
 
-function generateShareLink(){
-  const data=btoa(JSON.stringify(vault));
-  const url=`${window.location.origin}${window.location.pathname}?data=${data}`;
-  prompt("Copy this link to share with your partner:",url);
+function loadApp(){
+  signinPanel.classList.add("hidden");
+  appPanel.classList.remove("hidden");
+  headerControls.classList.remove("hidden");
+  settingsPanel.classList.add("hidden");
+
+  userInfo.innerText=user.name;
+  tokenText.innerText=user.token;
+
+  scriptInput.value=project.script;
+  imageInput.value=project.image;
+  videoInput.value=project.video;
+  songInput.value=project.song;
 }
 
-// Drag & drop functionality (for reordering)
-let dragSrcId=null;
-function dragStart(e,id){ dragSrcId=id; }
-document.getElementById('scenes').addEventListener('dragover',e=>e.preventDefault());
-document.getElementById('scenes').addEventListener('drop',e=>{
-  e.preventDefault();
-  const cards=document.querySelectorAll('.card');
-  const draggedIndex=vault.findIndex(s=>s.id===dragSrcId);
-  const targetCard= e.target.closest('.card');
-  if(!targetCard) return;
-  const targetId=Number(targetCard.querySelector('button').getAttribute('onclick').match(/\d+/)[0]);
-  const targetIndex=vault.findIndex(s=>s.id===targetId);
-  const [moved]=vault.splice(draggedIndex,1);
-  vault.splice(targetIndex,0,moved);
-  localStorage.setItem('movieVault',JSON.stringify(vault));
-  renderScenes();
-});
+// Save project
+function saveProject(){
+  project.script=scriptInput.value;
+  project.image=imageInput.value;
+  project.video=videoInput.value;
+  project.song=songInput.value;
+  localStorage.setItem("cv_"+user.token,JSON.stringify(project));
+  alert("Saved");
+}
 
-renderScenes();
+// Toggle settings
+function toggleSettings(){
+  settingsPanel.classList.toggle("hidden");
+}
+
+function resetName(){
+  const n=prompt("New name");
+  if(!n) return;
+  user.name=n;
+  localStorage.setItem("cv_user",JSON.stringify(user));
+  userInfo.innerText=n;
+}
+
+function newToken(){
+  if(!confirm("Create new token and clear project?")) return;
+  user.token=generateToken();
+  project={script:"",image:"",video:"",song:""};
+  localStorage.setItem("cv_user",JSON.stringify(user));
+  localStorage.setItem("cv_"+user.token,JSON.stringify(project));
+  loadApp();
+}
+
+function logout(){
+  localStorage.removeItem("cv_user");
+  location.reload();
+}
+
+// Share current project (read-only)
+function shareProject(){
+  saveProject(); 
+  const data=encodeURIComponent(btoa(JSON.stringify(project)));
+  const link=location.origin+location.pathname+"?share="+data;
+  prompt("Share this project (read-only):",link);
+}
+
+// Open shared project from URL
+const params=new URLSearchParams(location.search);
+if(params.has("share")){
+  const sharedData=params.get("share");
+  try{
+    const sharedProject=JSON.parse(atob(decodeURIComponent(sharedData)));
+    project=sharedProject;
+    signinPanel.classList.add("hidden");
+    appPanel.classList.remove("hidden");
+    headerControls.classList.add("hidden"); // hide settings
+    scriptInput.value=project.script;
+    imageInput.value=project.image;
+    videoInput.value=project.video;
+    songInput.value=project.song;
+    alert("Opened shared project (read-only). You cannot save changes.");
+  }catch(e){
+    alert("Invalid shared project link");
+  }
+}
+
+// Auto-login if previous user
+const existing=JSON.parse(localStorage.getItem("cv_user"));
+if(existing && !params.has("share")){
+  user=existing;
+  project=JSON.parse(localStorage.getItem("cv_"+user.token))||project;
+  loadApp();
+}
 </script>
+
 </body>
 </html>
