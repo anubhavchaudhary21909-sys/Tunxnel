@@ -1,1761 +1,1980 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Creator Vault Pro - Multi-Project</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-/* ====== BASE VARIABLES ====== */
-:root {
-    --primary: #6366f1;
-    --primary-dark: #4f46e5;
-    --secondary: #8b5cf6;
-    --dark: #0f172a;
-    --darker: #020617;
-    --light: #f8fafc;
-    --gray: #94a3b8;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --border: #1e293b;
-    --radius: 10px;
-    --transition: all 0.3s ease;
-}
-
-/* ====== RESET & BASE ====== */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
-    color: var(--light);
-    min-height: 100vh;
-}
-
-body.light-mode {
-    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-    color: var(--darker);
-    --border: #cbd5e1;
-}
-
-/* ====== LAYOUT ====== */
-.app-container {
-    display: flex;
-    min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-    width: 280px;
-    background: rgba(2, 6, 23, 0.95);
-    backdrop-filter: blur(10px);
-    border-right: 1px solid var(--border);
-    padding: 20px 0;
-    height: 100vh;
-    position: fixed;
-    overflow-y: auto;
-}
-
-.logo-container {
-    padding: 0 20px 30px;
-}
-
-.logo {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.pro-badge {
-    background: linear-gradient(45deg, var(--warning), #fbbf24);
-    color: #000;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.7rem;
-    font-weight: bold;
-    margin-left: 8px;
-}
-
-/* Navigation */
-.nav-section {
-    margin-bottom: 30px;
-}
-
-.section-title {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    color: var(--gray);
-    padding: 0 20px 10px;
-    letter-spacing: 1px;
-}
-
-.nav-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 0 16px;
-}
-
-.nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    color: var(--gray);
-    text-decoration: none;
-    transition: var(--transition);
-    cursor: pointer;
-}
-
-.nav-item:hover {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--light);
-}
-
-.nav-item.active {
-    background: var(--primary);
-    color: white;
-}
-
-.nav-item i {
-    width: 20px;
-    text-align: center;
-}
-
-/* Projects List in Sidebar */
-.project-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: var(--transition);
-    margin: 2px 16px;
-}
-
-.project-item:hover {
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.project-item.active {
-    background: rgba(99, 102, 241, 0.2);
-    border-left: 3px solid var(--primary);
-}
-
-.project-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: linear-gradient(45deg, var(--primary), var(--secondary));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: bold;
-    font-size: 14px;
-}
-
-.project-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.project-name {
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.project-meta {
-    font-size: 0.8rem;
-    color: var(--gray);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Main Content */
-.main-content {
-    flex: 1;
-    margin-left: 280px;
-    padding: 24px;
-    max-width: calc(100% - 280px);
-}
-
-.page {
-    display: none;
-    animation: fadeIn 0.3s ease;
-}
-
-.page.active {
-    display: block;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* ====== DASHBOARD ====== */
-.page-header {
-    margin-bottom: 30px;
-}
-
-.page-header h1 {
-    font-size: 2rem;
-    margin-bottom: 8px;
-}
-
-.page-header p {
-    color: var(--gray);
-    font-size: 1rem;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
-}
-
-.stat-card {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    transition: var(--transition);
-}
-
-.stat-card:hover {
-    border-color: var(--primary);
-    transform: translateY(-2px);
-}
-
-.stat-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 1.2rem;
-}
-
-.stat-content h3 {
-    font-size: 1.8rem;
-    margin-bottom: 4px;
-}
-
-/* ====== PROJECTS PAGE ====== */
-.projects-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-}
-
-.project-card {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    transition: var(--transition);
-    cursor: pointer;
-    position: relative;
-}
-
-.project-card:hover {
-    border-color: var(--primary);
-    transform: translateY(-5px);
-}
-
-.project-card.active {
-    border-color: var(--primary);
-    background: rgba(99, 102, 241, 0.1);
-}
-
-.project-card-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
-}
-
-.project-avatar-lg {
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
-    background: linear-gradient(45deg, var(--primary), var(--secondary));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 1.5rem;
-    font-weight: bold;
-}
-
-.project-status {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    padding: 4px 10px;
-    background: var(--success);
-    color: white;
-    border-radius: 20px;
-    font-size: 0.7rem;
-    font-weight: bold;
-}
-
-.project-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-/* ====== WORKSPACE PAGE ====== */
-.workspace-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.project-selector {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(15, 23, 42, 0.8);
-    padding: 10px 16px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    cursor: pointer;
-    position: relative;
-}
-
-.project-dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 300px;
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-top: 5px;
-    z-index: 100;
-    display: none;
-}
-
-.project-dropdown.active {
-    display: block;
-}
-
-.tab-bar {
-    display: flex;
-    background: rgba(30, 41, 59, 0.5);
-    border-radius: var(--radius);
-    padding: 6px;
-    margin-bottom: 20px;
-}
-
-.tab {
-    flex: 1;
-    text-align: center;
-    padding: 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: var(--transition);
-}
-
-.tab.active {
-    background: var(--primary);
-    color: white;
-}
-
-.editor-container {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    min-height: 500px;
-}
-
-.editor-content {
-    display: none;
-}
-
-.editor-content.active {
-    display: block;
-}
-
-.text-editor {
-    width: 100%;
-    min-height: 400px;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    color: inherit;
-    font-family: 'Monaco', 'Courier New', monospace;
-    font-size: 14px;
-    line-height: 1.6;
-    resize: vertical;
-}
-
-/* ====== TEAM PAGE ====== */
-.team-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-}
-
-.team-card {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-    transition: var(--transition);
-}
-
-.team-card:hover {
-    border-color: var(--primary);
-}
-
-.member-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
-}
-
-.member-avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: linear-gradient(45deg, var(--primary), var(--secondary));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: bold;
-    font-size: 1.2rem;
-}
-
-.member-role {
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    background: var(--primary);
-    color: white;
-}
-
-/* ====== SETTINGS PAGE ====== */
-.settings-section {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    margin-bottom: 20px;
-}
-
-.setting-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 0;
-    border-bottom: 1px solid var(--border);
-}
-
-.setting-item:last-child {
-    border-bottom: none;
-}
-
-/* ====== BUTTONS ====== */
-.btn {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: var(--transition);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.btn-primary {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: white;
-}
-
-.btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
-}
-
-.btn-success {
-    background: linear-gradient(135deg, var(--success), #34d399);
-    color: white;
-}
-
-.btn-danger {
-    background: linear-gradient(135deg, var(--danger), #f87171);
-    color: white;
-}
-
-.btn-outline {
-    background: transparent;
-    border: 2px solid var(--primary);
-    color: var(--primary);
-}
-
-/* ====== MODALS ====== */
-.modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.8);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-}
-
-.modal.active {
-    display: flex;
-}
-
-.modal-content {
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 30px;
-    width: 90%;
-    max-width: 500px;
-    max-height: 80vh;
-    overflow-y: auto;
-    backdrop-filter: blur(10px);
-}
-
-/* ====== TOAST ====== */
-.toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    padding: 16px 24px;
-    background: var(--success);
-    color: white;
-    border-radius: var(--radius);
-    z-index: 1000;
-    animation: slideInRight 0.3s ease;
-    display: none;
-    align-items: center;
-    gap: 12px;
-}
-
-.toast.active {
-    display: flex;
-}
-
-@keyframes slideInRight {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-}
-
-/* ====== RESPONSIVE ====== */
-@media (max-width: 1024px) {
-    .sidebar {
-        width: 240px;
-    }
-    .main-content {
-        margin-left: 240px;
-        max-width: calc(100% - 240px);
-    }
-}
-
-@media (max-width: 768px) {
-    .sidebar {
-        width: 70px;
-    }
-    .sidebar .nav-text,
-    .sidebar .section-title,
-    .sidebar .project-info {
-        display: none;
-    }
-    .main-content {
-        margin-left: 70px;
-        max-width: calc(100% - 70px);
-        padding: 16px;
-    }
-    .stats-grid,
-    .projects-grid,
-    .team-grid {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
+    <meta charset="UTF-8">
+    <title>Creator Vault Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ====== CSS RESET & BASE ====== */
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #1e293b;
+            --card-bg: rgba(15, 23, 42, 0.8);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            color: var(--darker);
+            --border: #cbd5e1;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        /* ====== LOGIN PAGE ====== */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            position: relative;
+        }
+
+        .login-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 50px 40px;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-logo .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .login-logo .logo span {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .login-logo p {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        .login-tabs {
+            display: flex;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 30px;
+            padding: 4px;
+            margin-bottom: 35px;
+        }
+
+        .login-tab {
+            flex: 1;
+            text-align: center;
+            padding: 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-tab:hover {
+            color: var(--light);
+        }
+
+        .login-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .login-content {
+            display: none;
+        }
+
+        .login-content.active {
+            display: block;
+        }
+
+        /* ====== LAYOUT ====== */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            display: none;
+        }
+
+        .app-container.active {
+            display: flex;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 0 24px 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            background: var(--primary);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-left: 8px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-profile {
+            margin-top: auto;
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        /* ====== PAGE STYLES ====== */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        /* ====== PROJECTS PAGE ====== */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .project-card.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .project-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .project-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .project-info {
+            flex: 1;
+        }
+
+        .project-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--light);
+        }
+
+        .project-date {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .project-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .project-stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .project-stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .project-stat-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: var(--transition);
+        }
+
+        .project-card:hover .project-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ====== DASHBOARD PAGE ====== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .stat-content h3 {
+            font-size: 2rem;
+            margin-bottom: 4px;
+        }
+
+        /* ====== PROJECT PAGE ====== */
+        .editor-tabs {
+            display: flex;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+            padding: 6px;
+            margin-bottom: 20px;
+        }
+
+        .editor-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .editor-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .editor-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .editor-textarea {
+            width: 100%;
+            min-height: 300px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            color: inherit;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            margin-bottom: 16px;
+        }
+
+        /* ====== TEAM PAGE ====== */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .team-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .member-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .member-role {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ====== FORMS & BUTTONS ====== */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: inherit;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* ====== MODAL & TOAST ====== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--light);
+        }
+
+        .modal-subtitle {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            background: var(--success);
+            color: white;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ====== TOKEN DISPLAY ====== */
+        .token-display {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .token-value {
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--primary);
+            word-break: break-all;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .token-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* ====== HIDDEN UTILITY ====== */
+        .hidden {
+            display: none !important;
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .nav-text,
+            .sidebar .logo-text,
+            .sidebar .user-name {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+                padding: 16px;
+            }
+            
+            .stats-grid,
+            .projects-grid,
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-container {
+                padding: 30px 20px;
+            }
+            
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="app-container">
-    <!-- Sidebar Navigation -->
-    <nav class="sidebar">
-        <div class="logo-container">
-            <div class="logo">
-                <i class="fas fa-vault"></i>
-                <span>Vault<span class="pro-badge">PRO</span></span>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo">
+                    <i class="fas fa-vault"></i>
+                    <div>Vault<span>PRO</span></div>
+                </div>
+                <p>Private Intelligence for Creative Visionaries</p>
+            </div>
+            
+            <div class="login-tabs">
+                <div class="login-tab active" onclick="switchLoginTab('login')">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login</span>
+                </div>
+                <div class="login-tab" onclick="switchLoginTab('register')">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Register</span>
+                </div>
+            </div>
+            
+            <!-- Login Form -->
+            <div class="login-content active" id="login-form">
+                <div class="form-group">
+                    <label class="form-label">Your Personal Token</label>
+                    <input type="text" id="loginToken" class="form-control" 
+                           placeholder="Enter your USER token" autocomplete="off">
+                    <small style="color: var(--gray); font-size: 0.85rem; margin-top: 8px; display: block;">
+                        <i class="fas fa-info-circle"></i> Enter your USER-XXXX-XXXX token
+                    </small>
+                </div>
+                <button class="btn btn-primary w-full" onclick="loginWithToken()">
+                    <i class="fas fa-sign-in-alt"></i> Access Vault
+                </button>
+            </div>
+            
+            <!-- Register Form -->
+            <div class="login-content" id="register-form">
+                <div class="form-group">
+                    <label class="form-label">Your Name</label>
+                    <input type="text" id="registerName" class="form-control" 
+                           placeholder="Enter your name">
+                </div>
+                <button class="btn btn-primary w-full" onclick="registerUser()">
+                    <i class="fas fa-key"></i> Generate Access Token
+                </button>
+            </div>
+            
+            <!-- Token Display -->
+            <div id="tokenDisplay" class="token-display hidden">
+                <h4 style="margin-bottom: 15px; color: var(--light);">
+                    <i class="fas fa-key"></i> Your Personal Access Token
+                </h4>
+                <div class="token-value" id="generatedToken"></div>
+                <div class="token-actions">
+                    <button class="btn btn-primary" onclick="copyGeneratedToken()">
+                        <i class="fas fa-copy"></i> Copy Token
+                    </button>
+                    <button class="btn btn-outline" onclick="continueToApp()">
+                        <i class="fas fa-arrow-right"></i> Enter Vault
+                    </button>
+                </div>
+                <p style="margin-top: 20px; font-size: 13px; color: var(--gray);">
+                    <i class="fas fa-shield-alt"></i> Save this token! It's your exclusive access key.
+                </p>
             </div>
         </div>
+    </div>
 
-        <!-- Main Navigation -->
-        <div class="nav-section">
-            <div class="section-title">Navigation</div>
+    <!-- App Container -->
+    <div class="app-container" id="appContainer">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fas fa-vault"></i>
+                <div class="logo-text">Vault<span>PRO</span></div>
+            </div>
+            
             <div class="nav-menu">
                 <a href="#/dashboard" class="nav-item active" data-page="dashboard">
                     <i class="fas fa-home"></i>
                     <span class="nav-text">Dashboard</span>
                 </a>
                 <a href="#/projects" class="nav-item" data-page="projects">
-                    <i class="fas fa-th-large"></i>
-                    <span class="nav-text">All Projects</span>
+                    <i class="fas fa-project-diagram"></i>
+                    <span class="nav-text">Projects</span>
                 </a>
-                <a href="#/workspace" class="nav-item" data-page="workspace">
-                    <i class="fas fa-edit"></i>
-                    <span class="nav-text">Workspace</span>
+                <a href="#/project" class="nav-item" data-page="project">
+                    <i class="fas fa-file-alt"></i>
+                    <span class="nav-text">Editor</span>
                 </a>
                 <a href="#/team" class="nav-item" data-page="team">
                     <i class="fas fa-users"></i>
                     <span class="nav-text">Team</span>
                 </a>
-            </div>
-        </div>
-
-        <!-- Active Project -->
-        <div class="nav-section">
-            <div class="section-title">Active Project</div>
-            <div id="activeProjectSidebar" class="nav-menu">
-                <!-- Active project will be loaded here -->
-            </div>
-        </div>
-
-        <!-- Recent Projects -->
-        <div class="nav-section">
-            <div class="section-title">Recent Projects</div>
-            <div id="recentProjects" class="nav-menu">
-                <!-- Recent projects will be loaded here -->
-            </div>
-        </div>
-
-        <!-- Bottom Navigation -->
-        <div class="nav-section" style="margin-top: auto;">
-            <div class="nav-menu">
                 <a href="#/settings" class="nav-item" data-page="settings">
                     <i class="fas fa-cog"></i>
                     <span class="nav-text">Settings</span>
                 </a>
-                <div class="nav-item" onclick="toggleTheme()">
-                    <i class="fas fa-moon"></i>
-                    <span class="nav-text">Theme</span>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <div class="user-name" id="userName">User</div>
+                        <small id="userRole">Loading...</small>
+                    </div>
                 </div>
             </div>
-        </div>
-    </nav>
+        </nav>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Dashboard Page -->
-        <div class="page active" id="dashboard-page">
-            <div class="page-header">
-                <h1>Dashboard</h1>
-                <p>Welcome to Creator Vault Pro - Multi-Project Edition</p>
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard-page">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <p>Welcome back to Creator Vault Pro</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="statWords">0</h3>
+                            <p>Words Written</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="statMembers">0</h3>
+                            <p>Team Members</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="statTime">0</h3>
+                            <p>Hours Saved</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="statProjects">0</h3>
+                            <p>Active Projects</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-container">
+                    <h3>Quick Actions</h3>
+                    <div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="navigateTo('projects')">
+                            <i class="fas fa-rocket"></i> Open Projects
+                        </button>
+                        <button class="btn btn-primary" onclick="showNewProjectModal()">
+                            <i class="fas fa-plus"></i> New Project
+                        </button>
+                        <button class="btn btn-primary" onclick="navigateTo('team')">
+                            <i class="fas fa-user-plus"></i> Invite Member
+                        </button>
+                        <button class="btn btn-primary" onclick="exportCurrentProject()">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Page -->
+            <div class="page" id="projects-page">
+                <div class="page-header">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h1>Projects</h1>
+                            <p>Manage your creative projects</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showNewProjectModal()">
+                            <i class="fas fa-plus"></i> New Project
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="projects-grid" id="projectsList">
+                    <!-- Projects will be loaded here -->
+                </div>
+                
+                <div id="noProjectsMessage" class="editor-container" style="text-align: center; padding: 60px 40px;">
+                    <div style="width: 80px; height: 80px; background: rgba(99, 102, 241, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px;">
+                        <i class="fas fa-project-diagram" style="font-size: 32px; color: var(--primary);"></i>
+                    </div>
+                    <h3 style="margin-bottom: 15px; color: var(--light);">No Projects Yet</h3>
+                    <p style="color: var(--gray); margin-bottom: 25px; max-width: 400px; margin-left: auto; margin-right: auto;">
+                        Start your creative journey by creating your first project.
+                    </p>
+                    <button class="btn btn-primary" onclick="showNewProjectModal()">
+                        <i class="fas fa-plus"></i> Create First Project
+                    </button>
+                </div>
+            </div>
+
+            <!-- Project Editor Page -->
+            <div class="page" id="project-page">
+                <div class="page-header">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h1 id="projectTitle">Project Workspace</h1>
+                            <p id="projectDescription">Manage your script, media, and content</p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline" onclick="navigateTo('projects')">
+                                <i class="fas fa-arrow-left"></i> Back to Projects
+                            </button>
+                            <button class="btn btn-primary" onclick="saveProject()">
+                                <i class="fas fa-save"></i> Save Project
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-tabs">
+                    <div class="editor-tab active" data-editor="script">Script</div>
+                    <div class="editor-tab" data-editor="image">Images</div>
+                    <div class="editor-tab" data-editor="video">Videos</div>
+                    <div class="editor-tab" data-editor="audio">Audio</div>
+                </div>
+                
+                <div class="editor-container">
+                    <div class="editor-content" id="script-editor">
+                        <textarea class="editor-textarea" id="scriptInput" 
+                                  placeholder="Start writing your script here..."></textarea>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                            <div style="color: var(--gray); font-size: 14px;">
+                                <span id="wordCount">0</span> words • <span id="charCount">0</span> characters
+                            </div>
+                            <button class="btn btn-primary" onclick="saveProject()">
+                                <i class="fas fa-save"></i> Save Project
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-content hidden" id="image-editor">
+                        <input type="text" class="form-control" id="imageInput" 
+                               placeholder="Paste image URL or upload...">
+                        <div id="imagePreview" style="margin-top: 20px;"></div>
+                    </div>
+                    
+                    <div class="editor-content hidden" id="video-editor">
+                        <input type="text" class="form-control" id="videoInput" 
+                               placeholder="Paste video URL...">
+                        <div id="videoPreview" style="margin-top: 20px;"></div>
+                    </div>
+                    
+                    <div class="editor-content hidden" id="audio-editor">
+                        <input type="text" class="form-control" id="audioInput" 
+                               placeholder="Paste audio URL...">
+                        <div id="audioPreview" style="margin-top: 20px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Page -->
+            <div class="page" id="team-page">
+                <div class="page-header">
+                    <h1>Team Collaboration</h1>
+                    <p>Manage your team members and permissions</p>
+                </div>
+                
+                <div class="editor-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h3>Team Members</h3>
+                        <button class="btn btn-primary" onclick="showInviteModal()">
+                            <i class="fas fa-user-plus"></i> Add Member
+                        </button>
+                    </div>
+                    
+                    <div class="team-grid" id="teamMembersList">
+                        <!-- Team members will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings-page">
+                <div class="page-header">
+                    <h1>Settings</h1>
+                    <p>Manage your account and preferences</p>
+                </div>
+                
+                <div class="editor-container">
+                    <h3>Account Information</h3>
+                    <div class="form-group">
+                        <label class="form-label">Your Name</label>
+                        <input type="text" class="form-control" id="userNameInput" value="User">
+                    </div>
+                    
+                    <div class="token-display">
+                        <h4 style="margin-bottom: 15px; color: var(--light);">
+                            <i class="fas fa-key"></i> Your Personal Access Token
+                        </h4>
+                        <div class="token-value" id="userTokenDisplay">USER-XXXX-XXXX</div>
+                        <div class="token-actions">
+                            <button class="btn btn-primary" onclick="copyUserToken()">
+                                <i class="fas fa-copy"></i> Copy Token
+                            </button>
+                            <button class="btn btn-outline" onclick="regenerateToken()">
+                                <i class="fas fa-sync"></i> Regenerate
+                            </button>
+                        </div>
+                        <p style="margin-top: 20px; font-size: 13px; color: var(--gray);">
+                            <i class="fas fa-shield-alt"></i> This token is your exclusive access key. Store it securely.
+                        </p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Project Token</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" class="form-control" id="projectToken" readonly>
+                            <button class="btn btn-primary" onclick="copyProjectToken()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <small>Share this token with team members to invite them</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Theme</label>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn" onclick="toggleTheme('dark')" style="background: var(--dark); color: white;">
+                                <i class="fas fa-moon"></i> Dark
+                            </button>
+                            <button class="btn" onclick="toggleTheme('light')" style="background: var(--light); color: var(--dark);">
+                                <i class="fas fa-sun"></i> Light
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <button class="btn btn-primary" onclick="saveSettings()">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                        <button class="btn" onclick="logout()" style="background: var(--danger); margin-left: 10px;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Project Modal -->
+    <div class="modal" id="newProjectModal">
+        <div class="modal-content">
+            <h3 class="modal-title">Create New Project</h3>
+            <p class="modal-subtitle">Start a new creative endeavor</p>
+            
+            <div class="form-group">
+                <label class="form-label">Project Name</label>
+                <input type="text" id="newProjectName" class="form-control" 
+                       placeholder="Enter project name">
             </div>
             
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-folder"></i>
-                    </div>
-                    <div class="stat-content">
-                        <h3 id="totalProjects">0</h3>
-                        <p>Total Projects</p>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-file-alt"></i>
-                    </div>
-                    <div class="stat-content">
-                        <h3 id="totalWords">0</h3>
-                        <p>Total Words</p>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <div class="stat-content">
-                        <h3 id="totalMembers">0</h3>
-                        <p>Team Members</p>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                    <div class="stat-content">
-                        <h3 id="activeSince">-</h3>
-                        <p>Active Since</p>
-                    </div>
-                </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea id="newProjectDesc" class="form-control" rows="3"
+                          placeholder="Project description (optional)"></textarea>
             </div>
             
-            <div class="projects-header">
-                <h2>Quick Actions</h2>
-                <button class="btn btn-primary" onclick="showNewProjectModal()">
-                    <i class="fas fa-plus"></i> New Project
+            <div style="display: flex; gap: 10px; margin-top: 30px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="createNewProject()">
+                    <i class="fas fa-plus"></i> Create Project
+                </button>
+                <button class="btn" style="flex: 1;" onclick="hideNewProjectModal()">
+                    Cancel
                 </button>
             </div>
-            
-            <div class="projects-grid" id="recentProjectsGrid">
-                <!-- Recent projects will be loaded here -->
-            </div>
-        </div>
-
-        <!-- Projects Page -->
-        <div class="page" id="projects-page">
-            <div class="projects-header">
-                <h1>All Projects</h1>
-                <div>
-                    <button class="btn btn-outline" onclick="exportAllProjects()" style="margin-right: 10px;">
-                        <i class="fas fa-download"></i> Export All
-                    </button>
-                    <button class="btn btn-primary" onclick="showNewProjectModal()">
-                        <i class="fas fa-plus"></i> New Project
-                    </button>
-                </div>
-            </div>
-            
-            <div class="projects-grid" id="allProjectsGrid">
-                <!-- All projects will be loaded here -->
-            </div>
-        </div>
-
-        <!-- Workspace Page -->
-        <div class="page" id="workspace-page">
-            <div class="workspace-header">
-                <div>
-                    <h1 id="workspaceTitle">Workspace</h1>
-                    <p id="workspaceSubtitle">Select a project to start working</p>
-                </div>
-                
-                <div class="project-selector" onclick="toggleProjectDropdown()">
-                    <div class="project-avatar" id="currentProjectAvatar">P</div>
-                    <div class="project-info">
-                        <div class="project-name" id="currentProjectName">No Project Selected</div>
-                        <div class="project-meta" id="currentProjectMeta">Select a project</div>
-                    </div>
-                    <i class="fas fa-chevron-down"></i>
-                    
-                    <div class="project-dropdown" id="projectDropdown">
-                        <!-- Project dropdown will be loaded here -->
-                    </div>
-                </div>
-            </div>
-            
-            <div class="tab-bar">
-                <div class="tab active" data-tab="script">Script</div>
-                <div class="tab" data-tab="image">Images</div>
-                <div class="tab" data-tab="video">Videos</div>
-                <div class="tab" data-tab="audio">Audio</div>
-                <div class="tab" data-tab="team">Team</div>
-            </div>
-            
-            <div class="editor-container">
-                <!-- Script Editor -->
-                <div class="editor-content active" id="script-editor">
-                    <textarea class="text-editor" id="scriptInput" 
-                              placeholder="Write your script here... (Auto-saves every 10 seconds)"></textarea>
-                    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
-                        <div>
-                            <small>Words: <span id="wordCount">0</span> | Chars: <span id="charCount">0</span></small>
-                        </div>
-                        <button class="btn btn-primary" onclick="saveActiveProject()">
-                            <i class="fas fa-save"></i> Save Project
-                        </button>
-                    </div>
-                </div>
-                
-                <!-- Image Editor -->
-                <div class="editor-content" id="image-editor">
-                    <input type="text" class="text-editor" style="min-height: 50px;" id="imageInput" 
-                           placeholder="Paste image URLs (one per line)...">
-                    <div id="imagePreview" style="margin-top: 20px;"></div>
-                </div>
-                
-                <!-- Video Editor -->
-                <div class="editor-content" id="video-editor">
-                    <input type="text" class="text-editor" style="min-height: 50px;" id="videoInput" 
-                           placeholder="Paste video URLs (one per line)...">
-                    <div id="videoPreview" style="margin-top: 20px;"></div>
-                </div>
-                
-                <!-- Audio Editor -->
-                <div class="editor-content" id="audio-editor">
-                    <input type="text" class="text-editor" style="min-height: 50px;" id="audioInput" 
-                           placeholder="Paste audio URLs (one per line)...">
-                    <div id="audioPreview" style="margin-top: 20px;"></div>
-                </div>
-                
-                <!-- Team Editor -->
-                <div class="editor-content" id="team-editor">
-                    <h3>Project Team</h3>
-                    <div class="team-grid" id="projectTeamGrid" style="margin-top: 20px;">
-                        <!-- Project team members will be loaded here -->
-                    </div>
-                    <div style="margin-top: 20px;">
-                        <input type="text" id="teamMemberInput" placeholder="Enter team member token" 
-                               style="width: calc(100% - 120px); padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit;">
-                        <button class="btn btn-primary" onclick="addTeamMemberToProject()" style="margin-left: 10px;">
-                            <i class="fas fa-user-plus"></i> Add
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Team Page -->
-        <div class="page" id="team-page">
-            <div class="page-header">
-                <h1>Team Management</h1>
-                <p>Manage team members across all projects</p>
-            </div>
-            
-            <div class="team-grid" id="globalTeamGrid">
-                <!-- Global team members will be loaded here -->
-            </div>
-        </div>
-
-        <!-- Settings Page -->
-        <div class="page" id="settings-page">
-            <div class="page-header">
-                <h1>Settings</h1>
-                <p>Manage your account and preferences</p>
-            </div>
-            
-            <div class="settings-section">
-                <h3>User Profile</h3>
-                <div class="setting-item">
-                    <div>
-                        <strong>Your Name</strong>
-                        <p>Display name across all projects</p>
-                    </div>
-                    <input type="text" id="userNameInput" value="User" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit;">
-                </div>
-                
-                <div class="setting-item">
-                    <div>
-                        <strong>Your Token</strong>
-                        <p>Share this to get added to projects</p>
-                    </div>
-                    <div style="display: flex; gap: 10px;">
-                        <code id="userToken" style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 6px; font-family: monospace;">Loading...</code>
-                        <button class="btn btn-primary" onclick="copyUserToken()">
-                            <i class="fas fa-copy"></i> Copy
-                        </button>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="settings-section">
-                <h3>Data Management</h3>
-                <div class="setting-item">
-                    <div>
-                        <strong>Export All Data</strong>
-                        <p>Backup all projects and settings</p>
-                    </div>
-                    <button class="btn btn-primary" onclick="exportAllData()">
-                        <i class="fas fa-download"></i> Export
-                    </button>
-                </div>
-                
-                <div class="setting-item">
-                    <div>
-                        <strong>Import Data</strong>
-                        <p>Restore from backup</p>
-                    </div>
-                    <button class="btn btn-outline" onclick="importData()">
-                        <i class="fas fa-upload"></i> Import
-                    </button>
-                </div>
-                
-                <div class="setting-item">
-                    <div>
-                        <strong>Clear All Data</strong>
-                        <p>Delete all projects and reset</p>
-                    </div>
-                    <button class="btn btn-danger" onclick="clearAllData()">
-                        <i class="fas fa-trash"></i> Clear
-                    </button>
-                </div>
-            </div>
-        </div>
-    </main>
-</div>
-
-<!-- New Project Modal -->
-<div class="modal" id="newProjectModal">
-    <div class="modal-content">
-        <h2 style="margin-bottom: 20px;">Create New Project</h2>
-        
-        <div style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Project Name</label>
-            <input type="text" id="newProjectName" placeholder="Enter project name" 
-                   style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit;">
-        </div>
-        
-        <div style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Description (Optional)</label>
-            <textarea id="newProjectDesc" placeholder="Project description" rows="3"
-                      style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: inherit; resize: vertical;"></textarea>
-        </div>
-        
-        <div style="display: flex; gap: 10px; margin-top: 30px;">
-            <button class="btn btn-primary" onclick="createNewProject()" style="flex: 1;">
-                <i class="fas fa-check"></i> Create Project
-            </button>
-            <button class="btn" onclick="hideNewProjectModal()" style="flex: 1; background: rgba(255,255,255,0.1);">
-                Cancel
-            </button>
         </div>
     </div>
-</div>
 
-<!-- Toast Notification -->
-<div class="toast" id="toast">
-    <i class="fas fa-check-circle"></i>
-    <span id="toastMessage">Success!</span>
-</div>
+    <!-- Invite Member Modal -->
+    <div class="modal" id="inviteModal">
+        <div class="modal-content">
+            <h3 class="modal-title">Add Team Member</h3>
+            <p class="modal-subtitle">Invite collaborators to join your project</p>
+            
+            <div class="form-group">
+                <label class="form-label">Member's Personal Token</label>
+                <input type="text" class="form-control" id="memberTokenInput" 
+                       placeholder="Enter USER-XXXX-XXXX" autocomplete="off">
+                <small style="color: var(--gray); font-size: 0.85rem; margin-top: 8px; display: block;">
+                    Ask team member for their personal token from their Settings page
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Role</label>
+                <select class="form-control" id="memberRoleSelect">
+                    <option value="editor">Editor (Can edit content)</option>
+                    <option value="viewer">Viewer (Read only)</option>
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="addTeamMember()">
+                    <i class="fas fa-check"></i> Add Member
+                </button>
+                <button class="btn" onclick="hideInviteModal()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
 
-<script>
-// ====== MULTI-PROJECT ARCHITECTURE ======
-// Core Data Structure
-let userData = {
-    id: null,
-    name: "User",
-    token: null,
-    settings: {
-        theme: "dark",
-        autoSave: true,
-        autoSaveInterval: 10000
-    },
-    recentProjects: [],
-    created: null
-};
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
 
-let projects = []; // Array of project objects
-let activeProjectId = null;
-
-// ====== INITIALIZATION ======
-function initializeApp() {
-    loadUserData();
-    loadProjects();
-    initRouting();
-    setupEventListeners();
-    updateUI();
-    startAutoSave();
-}
-
-function loadUserData() {
-    const savedUser = localStorage.getItem('cv_user');
-    if (savedUser) {
-        userData = JSON.parse(savedUser);
-    } else {
-        // Create new user
-        userData.id = generateToken();
-        userData.token = generateToken();
-        userData.created = new Date().toISOString();
-        saveUserData();
-    }
-    
-    // Update UI
-    document.getElementById('userNameInput').value = userData.name;
-    document.getElementById('userToken').textContent = userData.token;
-}
-
-function loadProjects() {
-    const savedProjects = localStorage.getItem('cv_projects');
-    if (savedProjects) {
-        projects = JSON.parse(savedProjects);
-    }
-    
-    // Set active project if none
-    if (projects.length > 0 && !activeProjectId) {
-        activeProjectId = projects[0].id;
-    }
-}
-
-function saveUserData() {
-    localStorage.setItem('cv_user', JSON.stringify(userData));
-}
-
-function saveProjects() {
-    localStorage.setItem('cv_projects', JSON.stringify(projects));
-}
-
-function generateToken() {
-    return 'cv_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
-}
-
-// ====== PROJECT MANAGEMENT ======
-function createNewProject() {
-    const name = document.getElementById('newProjectName').value.trim();
-    const description = document.getElementById('newProjectDesc').value.trim();
-    
-    if (!name) {
-        showToast('Please enter a project name', 'error');
-        return;
-    }
-    
-    const project = {
-        id: generateToken(),
-        name: name,
-        description: description,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        createdBy: userData.id,
-        active: true,
-        
-        // Project content
-        script: "",
-        images: [],
-        videos: [],
-        audio: [],
-        
-        // Team management
-        team: [{
-            id: userData.id,
-            name: userData.name,
+    <script>
+        // ====== APPLICATION STATE ======
+        let currentUser = {
+            name: "User",
+            token: null,
             role: "owner",
-            joined: new Date().toISOString(),
-            token: userData.token
-        }],
-        
-        // Settings
-        settings: {
-            autoSave: true
-        },
-        
-        // Metadata
-        stats: {
-            wordCount: 0,
-            lastEdited: null,
-            editCount: 0
-        }
-    };
-    
-    projects.push(project);
-    activeProjectId = project.id;
-    
-    // Add to user's recent projects
-    userData.recentProjects.unshift(project.id);
-    if (userData.recentProjects.length > 10) {
-        userData.recentProjects = userData.recentProjects.slice(0, 10);
-    }
-    
-    saveProjects();
-    saveUserData();
-    hideNewProjectModal();
-    updateUI();
-    navigateTo('#/workspace');
-    
-    showToast(`Project "${name}" created successfully!`);
-}
-
-function getActiveProject() {
-    return projects.find(p => p.id === activeProjectId);
-}
-
-function setActiveProject(projectId) {
-    const project = projects.find(p => p.id === projectId);
-    if (!project) return;
-    
-    activeProjectId = projectId;
-    
-    // Update recent projects
-    const recentIndex = userData.recentProjects.indexOf(projectId);
-    if (recentIndex > -1) {
-        userData.recentProjects.splice(recentIndex, 1);
-    }
-    userData.recentProjects.unshift(projectId);
-    if (userData.recentProjects.length > 10) {
-        userData.recentProjects = userData.recentProjects.slice(0, 10);
-    }
-    
-    saveUserData();
-    updateUI();
-    showToast(`Switched to "${project.name}"`);
-}
-
-function deleteProject(projectId) {
-    if (!confirm('Are you sure you want to delete this project? This cannot be undone.')) {
-        return;
-    }
-    
-    const projectIndex = projects.findIndex(p => p.id === projectId);
-    if (projectIndex === -1) return;
-    
-    const projectName = projects[projectIndex].name;
-    projects.splice(projectIndex, 1);
-    
-    // Remove from recent projects
-    userData.recentProjects = userData.recentProjects.filter(id => id !== projectId);
-    
-    // If deleting active project, switch to another
-    if (activeProjectId === projectId && projects.length > 0) {
-        activeProjectId = projects[0].id;
-    } else if (projects.length === 0) {
-        activeProjectId = null;
-    }
-    
-    saveProjects();
-    saveUserData();
-    updateUI();
-    
-    showToast(`Project "${projectName}" deleted`);
-}
-
-function duplicateProject(projectId) {
-    const original = projects.find(p => p.id === projectId);
-    if (!original) return;
-    
-    const duplicate = {
-        ...JSON.parse(JSON.stringify(original)),
-        id: generateToken(),
-        name: `${original.name} (Copy)`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-    };
-    
-    projects.push(duplicate);
-    activeProjectId = duplicate.id;
-    
-    // Add to recent projects
-    userData.recentProjects.unshift(duplicate.id);
-    if (userData.recentProjects.length > 10) {
-        userData.recentProjects = userData.recentProjects.slice(0, 10);
-    }
-    
-    saveProjects();
-    saveUserData();
-    updateUI();
-    
-    showToast(`Project duplicated as "${duplicate.name}"`);
-}
-
-// ====== PROJECT CONTENT MANAGEMENT ======
-function saveActiveProject() {
-    const project = getActiveProject();
-    if (!project) {
-        showToast('No active project', 'error');
-        return;
-    }
-    
-    project.script = document.getElementById('scriptInput').value || "";
-    project.images = document.getElementById('imageInput').value.split('\n').filter(url => url.trim());
-    project.videos = document.getElementById('videoInput').value.split('\n').filter(url => url.trim());
-    project.audio = document.getElementById('audioInput').value.split('\n').filter(url => url.trim());
-    
-    project.updatedAt = new Date().toISOString();
-    project.stats.wordCount = countWords(project.script);
-    project.stats.lastEdited = new Date().toISOString();
-    project.stats.editCount = (project.stats.editCount || 0) + 1;
-    
-    saveProjects();
-    updateProjectStats();
-    showToast('Project saved successfully!');
-}
-
-function loadActiveProjectContent() {
-    const project = getActiveProject();
-    if (!project) {
-        document.getElementById('scriptInput').value = "";
-        document.getElementById('imageInput').value = "";
-        document.getElementById('videoInput').value = "";
-        document.getElementById('audioInput').value = "";
-        return;
-    }
-    
-    document.getElementById('scriptInput').value = project.script || "";
-    document.getElementById('imageInput').value = project.images?.join('\n') || "";
-    document.getElementById('videoInput').value = project.videos?.join('\n') || "";
-    document.getElementById('audioInput').value = project.audio?.join('\n') || "";
-    
-    updateProjectStats();
-}
-
-function updateProjectStats() {
-    const project = getActiveProject();
-    if (!project) return;
-    
-    const script = project.script || "";
-    const words = countWords(script);
-    const chars = script.length;
-    
-    document.getElementById('wordCount').textContent = words;
-    document.getElementById('charCount').textContent = chars;
-    
-    // Update project stats
-    project.stats.wordCount = words;
-}
-
-function countWords(text) {
-    return text.trim() ? text.trim().split(/\s+/).length : 0;
-}
-
-// ====== TEAM MANAGEMENT ======
-function addTeamMemberToProject() {
-    const project = getActiveProject();
-    if (!project) {
-        showToast('No active project', 'error');
-        return;
-    }
-    
-    const tokenInput = document.getElementById('teamMemberInput');
-    const token = tokenInput.value.trim();
-    
-    if (!token) {
-        showToast('Please enter a team member token', 'error');
-        return;
-    }
-    
-    // Check if member already exists
-    if (project.team.some(member => member.token === token)) {
-        showToast('Team member already exists', 'error');
-        return;
-    }
-    
-    // In a real app, you would validate the token
-    // For demo, ask for name
-    const name = prompt("Enter team member's name:");
-    if (!name) return;
-    
-    project.team.push({
-        id: generateToken(),
-        name: name,
-        role: "editor",
-        joined: new Date().toISOString(),
-        token: token
-    });
-    
-    saveProjects();
-    updateUI();
-    tokenInput.value = "";
-    
-    showToast(`${name} added to project team`);
-}
-
-// ====== UI UPDATES ======
-function updateUI() {
-    // Update dashboard stats
-    document.getElementById('totalProjects').textContent = projects.length;
-    
-    const totalWords = projects.reduce((sum, p) => sum + (p.stats?.wordCount || 0), 0);
-    document.getElementById('totalWords').textContent = totalWords.toLocaleString();
-    
-    // Update active project display
-    updateActiveProjectDisplay();
-    
-    // Update project lists
-    updateProjectLists();
-    
-    // Update workspace
-    updateWorkspace();
-}
-
-function updateActiveProjectDisplay() {
-    const project = getActiveProject();
-    const container = document.getElementById('activeProjectSidebar');
-    
-    if (!project) {
-        container.innerHTML = `
-            <div class="project-item" onclick="showNewProjectModal()">
-                <div class="project-avatar">+</div>
-                <div class="project-info">
-                    <div class="project-name">No Active Project</div>
-                    <div class="project-meta">Click to create one</div>
-                </div>
-            </div>
-        `;
-        return;
-    }
-    
-    container.innerHTML = `
-        <div class="project-item active">
-            <div class="project-avatar">${project.name.charAt(0).toUpperCase()}</div>
-            <div class="project-info">
-                <div class="project-name">${project.name}</div>
-                <div class="project-meta">${formatDate(project.updatedAt)}</div>
-            </div>
-        </div>
-    `;
-    
-    // Update workspace title
-    document.getElementById('workspaceTitle').textContent = project.name;
-    document.getElementById('workspaceSubtitle').textContent = project.description || "Project workspace";
-    document.getElementById('currentProjectName').textContent = project.name;
-    document.getElementById('currentProjectMeta').textContent = `${project.team?.length || 1} members • ${formatDate(project.updatedAt)}`;
-    document.getElementById('currentProjectAvatar').textContent = project.name.charAt(0).toUpperCase();
-}
-
-function updateProjectLists() {
-    // Update recent projects in sidebar
-    const recentContainer = document.getElementById('recentProjects');
-    recentContainer.innerHTML = '';
-    
-    userData.recentProjects.slice(0, 5).forEach(projectId => {
-        const project = projects.find(p => p.id === projectId);
-        if (!project) return;
-        
-        const item = document.createElement('div');
-        item.className = 'project-item' + (activeProjectId === projectId ? ' active' : '');
-        item.onclick = () => setActiveProject(projectId);
-        item.innerHTML = `
-            <div class="project-avatar">${project.name.charAt(0).toUpperCase()}</div>
-            <div class="project-info">
-                <div class="project-name">${project.name}</div>
-                <div class="project-meta">${formatDate(project.updatedAt)}</div>
-            </div>
-        `;
-        recentContainer.appendChild(item);
-    });
-    
-    // Update recent projects grid
-    const recentGrid = document.getElementById('recentProjectsGrid');
-    recentGrid.innerHTML = '';
-    
-    userData.recentProjects.slice(0, 4).forEach(projectId => {
-        const project = projects.find(p => p.id === projectId);
-        if (!project) return;
-        
-        recentGrid.appendChild(createProjectCard(project));
-    });
-    
-    // Update all projects grid
-    const allGrid = document.getElementById('allProjectsGrid');
-    allGrid.innerHTML = '';
-    
-    projects.forEach(project => {
-        allGrid.appendChild(createProjectCard(project, true));
-    });
-    
-    // Update project dropdown
-    updateProjectDropdown();
-}
-
-function createProjectCard(project, showActions = false) {
-    const card = document.createElement('div');
-    card.className = 'project-card' + (activeProjectId === project.id ? ' active' : '');
-    card.onclick = () => setActiveProject(project.id);
-    
-    const isActive = activeProjectId === project.id;
-    
-    card.innerHTML = `
-        ${isActive ? '<div class="project-status">Active</div>' : ''}
-        <div class="project-card-header">
-            <div class="project-avatar-lg">${project.name.charAt(0).toUpperCase()}</div>
-            <div>
-                <h3>${project.name}</h3>
-                <p style="color: var(--gray); margin-top: 5px;">${project.description || 'No description'}</p>
-            </div>
-        </div>
-        
-        <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <small style="color: var(--gray);">
-                    <i class="fas fa-users"></i> ${project.team?.length || 1} members •
-                    <i class="fas fa-edit"></i> ${formatDate(project.updatedAt)}
-                </small>
-            </div>
-            <div>
-                <small style="color: var(--gray);">
-                    <i class="fas fa-file-word"></i> ${project.stats?.wordCount || 0} words
-                </small>
-            </div>
-        </div>
-        
-        ${showActions ? `
-            <div class="project-actions">
-                <button class="btn" onclick="event.stopPropagation(); setActiveProject('${project.id}'); navigateTo('#/workspace');" 
-                        style="padding: 8px 16px; font-size: 0.9rem;">
-                    <i class="fas fa-edit"></i> Open
-                </button>
-                <button class="btn" onclick="event.stopPropagation(); duplicateProject('${project.id}');" 
-                        style="padding: 8px 16px; font-size: 0.9rem; background: rgba(255,255,255,0.1);">
-                    <i class="fas fa-copy"></i> Duplicate
-                </button>
-                ${project.team?.some(m => m.role === 'owner' && m.id === userData.id) ? `
-                    <button class="btn" onclick="event.stopPropagation(); deleteProject('${project.id}');" 
-                            style="padding: 8px 16px; font-size: 0.9rem; background: var(--danger);">
-                        <i class="fas fa-trash"></i> Delete
-                    </button>
-                ` : ''}
-            </div>
-        ` : ''}
-    `;
-    
-    return card;
-}
-
-function updateProjectDropdown() {
-    const dropdown = document.getElementById('projectDropdown');
-    dropdown.innerHTML = '';
-    
-    projects.forEach(project => {
-        const item = document.createElement('div');
-        item.className = 'project-item' + (activeProjectId === project.id ? ' active' : '');
-        item.onclick = () => {
-            setActiveProject(project.id);
-            toggleProjectDropdown();
-        };
-        item.innerHTML = `
-            <div class="project-avatar">${project.name.charAt(0).toUpperCase()}</div>
-            <div class="project-info">
-                <div class="project-name">${project.name}</div>
-                <div class="project-meta">${project.team?.length || 1} members</div>
-            </div>
-        `;
-        dropdown.appendChild(item);
-    });
-    
-    // Add "New Project" option
-    const newItem = document.createElement('div');
-    newItem.className = 'project-item';
-    newItem.onclick = () => {
-        toggleProjectDropdown();
-        showNewProjectModal();
-    };
-    newItem.innerHTML = `
-        <div class="project-avatar" style="background: var(--success);">+</div>
-        <div class="project-info">
-            <div class="project-name">New Project</div>
-            <div class="project-meta">Create a new project</div>
-        </div>
-    `;
-    dropdown.appendChild(newItem);
-}
-
-function updateWorkspace() {
-    loadActiveProjectContent();
-    
-    // Update team display
-    const project = getActiveProject();
-    const teamGrid = document.getElementById('projectTeamGrid');
-    if (teamGrid && project) {
-        teamGrid.innerHTML = '';
-        project.team?.forEach(member => {
-            const card = document.createElement('div');
-            card.className = 'team-card';
-            card.innerHTML = `
-                <div class="member-header">
-                    <div class="member-avatar">${member.name.charAt(0).toUpperCase()}</div>
-                    <div style="flex: 1;">
-                        <h4>${member.name}</h4>
-                        <small>${member.role} • Joined ${formatDate(member.joined)}</small>
-                    </div>
-                    <div class="member-role">${member.role.toUpperCase()}</div>
-                </div>
-                ${member.id === userData.id ? `
-                    <div style="margin-top: 10px;">
-                        <small>That's you!</small>
-                    </div>
-                ` : ''}
-            `;
-            teamGrid.appendChild(card);
-        });
-    }
-}
-
-// ====== ROUTING ======
-function initRouting() {
-    window.addEventListener('hashchange', handleRoute);
-    handleRoute();
-}
-
-function handleRoute() {
-    const hash = window.location.hash || '#/dashboard';
-    const page = hash.split('/')[1] || 'dashboard';
-    
-    // Update active nav
-    document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.remove('active');
-    });
-    
-    const navItem = document.querySelector(`[data-page="${page}"]`);
-    if (navItem) navItem.classList.add('active');
-    
-    // Show active page
-    document.querySelectorAll('.page').forEach(pageEl => {
-        pageEl.classList.remove('active');
-    });
-    
-    const pageElement = document.getElementById(`${page}-page`);
-    if (pageElement) pageElement.classList.add('active');
-    
-    // Page-specific setup
-    switch(page) {
-        case 'workspace':
-            updateWorkspace();
-            break;
-    }
-}
-
-function navigateTo(hash) {
-    window.location.hash = hash;
-}
-
-// ====== MODAL CONTROLS ======
-function showNewProjectModal() {
-    document.getElementById('newProjectModal').classList.add('active');
-    document.getElementById('newProjectName').focus();
-}
-
-function hideNewProjectModal() {
-    document.getElementById('newProjectModal').classList.remove('active');
-    document.getElementById('newProjectName').value = '';
-    document.getElementById('newProjectDesc').value = '';
-}
-
-function toggleProjectDropdown() {
-    document.getElementById('projectDropdown').classList.toggle('active');
-}
-
-// Close dropdown when clicking outside
-document.addEventListener('click', (e) => {
-    if (!e.target.closest('.project-selector')) {
-        document.getElementById('projectDropdown').classList.remove('active');
-    }
-});
-
-// ====== TAB MANAGEMENT ======
-function setupEventListeners() {
-    // Tab switching
-    document.querySelectorAll('.tab').forEach(tab => {
-        tab.addEventListener('click', function() {
-            const tabName = this.dataset.tab;
-            
-            // Update active tab
-            document.querySelectorAll('.tab').forEach(t => {
-                t.classList.remove('active');
-            });
-            this.classList.add('active');
-            
-            // Show active editor
-            document.querySelectorAll('.editor-content').forEach(editor => {
-                editor.classList.remove('active');
-            });
-            
-            const editor = document.getElementById(`${tabName}-editor`);
-            if (editor) editor.classList.add('active');
-        });
-    });
-    
-    // Auto-save on script input
-    const scriptInput = document.getElementById('scriptInput');
-    if (scriptInput) {
-        scriptInput.addEventListener('input', function() {
-            updateProjectStats();
-        });
-    }
-    
-    // Close modals with Escape key
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            hideNewProjectModal();
-            document.getElementById('projectDropdown').classList.remove('active');
-        }
-    });
-}
-
-// ====== AUTO-SAVE ======
-function startAutoSave() {
-    setInterval(() => {
-        const project = getActiveProject();
-        if (project && project.settings?.autoSave !== false) {
-            saveActiveProject();
-        }
-    }, userData.settings.autoSaveInterval || 10000);
-}
-
-// ====== UTILITY FUNCTIONS ======
-function showToast(message, type = 'success') {
-    const toast = document.getElementById('toast');
-    const messageEl = document.getElementById('toastMessage');
-    
-    messageEl.textContent = message;
-    
-    // Set color based on type
-    const colors = {
-        success: '#10b981',
-        error: '#ef4444',
-        warning: '#f59e0b'
-    };
-    
-    toast.style.background = colors[type] || colors.success;
-    toast.classList.add('active');
-    
-    setTimeout(() => {
-        toast.classList.remove('active');
-    }, 3000);
-}
-
-function formatDate(dateString) {
-    if (!dateString) return 'Never';
-    
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now - date;
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-    
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    
-    return date.toLocaleDateString();
-}
-
-function toggleTheme() {
-    document.body.classList.toggle('light-mode');
-    userData.settings.theme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
-    saveUserData();
-}
-
-function copyUserToken() {
-    navigator.clipboard.writeText(userData.token);
-    showToast('Token copied to clipboard!');
-}
-
-function exportAllProjects() {
-    const data = {
-        user: userData,
-        projects: projects,
-        exported: new Date().toISOString(),
-        version: '1.0'
-    };
-    
-    const dataStr = JSON.stringify(data, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(dataBlob);
-    link.download = `creator-vault-backup-${Date.now()}.json`;
-    link.click();
-    
-    showToast('All projects exported!');
-}
-
-function exportAllData() {
-    exportAllProjects();
-}
-
-function importData() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json';
-    
-    input.onchange = function(e) {
-        const file = e.target.files[0];
-        const reader = new FileReader();
-        
-        reader.onload = function(e) {
-            try {
-                const data = JSON.parse(e.target.result);
-                
-                if (data.projects && Array.isArray(data.projects)) {
-                    projects = data.projects;
-                    saveProjects();
-                    
-                    if (data.user) {
-                        userData = { ...userData, ...data.user };
-                        saveUserData();
-                    }
-                    
-                    updateUI();
-                    showToast('Data imported successfully!');
-                } else {
-                    showToast('Invalid backup file', 'error');
-                }
-            } catch (err) {
-                showToast('Error importing data', 'error');
+            createdAt: null,
+            settings: {
+                theme: "dark",
+                autoSave: true
             }
         };
-        
-        reader.readAsText(file);
-    };
-    
-    input.click();
-}
 
-function clearAllData() {
-    if (!confirm('Are you sure you want to clear ALL data? This cannot be undone!')) {
-        return;
-    }
-    
-    localStorage.clear();
-    projects = [];
-    activeProjectId = null;
-    
-    // Reset user data
-    userData = {
-        id: generateToken(),
-        name: "User",
-        token: generateToken(),
-        settings: {
-            theme: "dark",
-            autoSave: true,
-            autoSaveInterval: 10000
-        },
-        recentProjects: [],
-        created: new Date().toISOString()
-    };
-    
-    saveUserData();
-    updateUI();
-    
-    showToast('All data cleared. Starting fresh!');
-}
+        let projects = [];
+        let currentProject = null;
+        let activeProjectId = null;
+        let autoSaveInterval = null;
 
-// ====== INITIALIZE APP ======
-document.addEventListener('DOMContentLoaded', initializeApp);
-</script>
+        // ====== TOKEN GENERATION ======
+        function generateUserToken() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let token = 'USER-';
+            for (let i = 0; i < 4; i++) token += chars.charAt(Math.floor(Math.random() * chars.length));
+            token += '-';
+            for (let i = 0; i < 4; i++) token += chars.charAt(Math.floor(Math.random() * chars.length));
+            return token;
+        }
+
+        function generateProjectToken() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let token = 'PROJ-';
+            for (let i = 0; i < 4; i++) token += chars.charAt(Math.floor(Math.random() * chars.length));
+            token += '-';
+            for (let i = 0; i < 4; i++) token += chars.charAt(Math.floor(Math.random() * chars.length));
+            return token;
+        }
+
+        // ====== LOGIN SYSTEM ======
+        function switchLoginTab(tab) {
+            document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.login-content').forEach(c => c.classList.remove('active'));
+            
+            const tabIndex = {'login': 1, 'register': 2}[tab];
+            document.querySelector(`.login-tab:nth-child(${tabIndex})`).classList.add('active');
+            document.getElementById(`${tab}-form`).classList.add('active');
+        }
+
+        function registerUser() {
+            const name = document.getElementById('registerName').value.trim();
+            if (!name) {
+                showToast('Please enter your name', 'error');
+                return;
+            }
+            
+            const userToken = generateUserToken();
+            const user = {
+                name: name,
+                token: userToken,
+                role: "owner",
+                id: 'user_' + Date.now(),
+                createdAt: new Date().toISOString(),
+                settings: { theme: 'dark', autoSave: true }
+            };
+            
+            localStorage.setItem('cv_user_' + userToken, JSON.stringify(user));
+            localStorage.setItem('cv_current_user', userToken);
+            
+            document.getElementById('generatedToken').textContent = userToken;
+            document.getElementById('tokenDisplay').classList.remove('hidden');
+            document.getElementById('register-form').classList.add('hidden');
+            
+            showToast('Account created successfully!', 'success');
+        }
+
+        function loginWithToken() {
+            const token = document.getElementById('loginToken').value.trim().toUpperCase();
+            if (!token.startsWith('USER-')) {
+                showToast('Please enter a valid USER token', 'error');
+                return;
+            }
+            
+            const userData = localStorage.getItem('cv_user_' + token);
+            if (!userData) {
+                showToast('User not found. Please register first.', 'error');
+                return;
+            }
+            
+            currentUser = JSON.parse(userData);
+            currentUser.token = token;
+            localStorage.setItem('cv_current_user', token);
+            
+            loadProjects();
+            enterApp();
+        }
+
+        function continueToApp() {
+            loadProjects();
+            enterApp();
+        }
+
+        function enterApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').classList.add('active');
+            updateUI();
+            loadProjects();
+            navigateTo('dashboard');
+            startAutoSave();
+            
+            showToast('Welcome back!', 'success');
+        }
+
+        // ====== INITIALIZATION ======
+        function initApp() {
+            // Check if user is already logged in
+            const savedUserToken = localStorage.getItem('cv_current_user');
+            if (savedUserToken) {
+                const userData = localStorage.getItem('cv_user_' + savedUserToken);
+                if (userData) {
+                    currentUser = JSON.parse(userData);
+                    currentUser.token = savedUserToken;
+                    loadProjects();
+                    enterApp();
+                    return;
+                }
+            }
+            
+            // Show login screen
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+
+        // ====== PROJECT MANAGEMENT ======
+        function loadProjects() {
+            projects = [];
+            
+            // Load all projects from localStorage
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('cv_project_')) {
+                    try {
+                        const projectData = localStorage.getItem(key);
+                        if (projectData) {
+                            const project = JSON.parse(projectData);
+                            // Check if user is in project team
+                            if (project.team && Array.isArray(project.team)) {
+                                const isMember = project.team.some(member => member.token === currentUser.token);
+                                if (isMember) {
+                                    projects.push(project);
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Skipping invalid project data:', key);
+                    }
+                }
+            }
+            
+            // Sort by updated date (newest first)
+            projects.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+            
+            if (projects.length > 0 && !activeProjectId) {
+                activeProjectId = projects[0].token;
+                currentProject = projects[0];
+            }
+            
+            updateProjectsUI();
+            updateDashboardStats();
+        }
+
+        function getCurrentProject() {
+            if (activeProjectId) {
+                return projects.find(p => p.token === activeProjectId) || projects[0];
+            }
+            return projects[0];
+        }
+
+        function updateProjectsUI() {
+            const container = document.getElementById('projectsList');
+            const noProjectsMessage = document.getElementById('noProjectsMessage');
+            
+            if (!container) return;
+            
+            if (projects.length === 0) {
+                container.innerHTML = '';
+                if (noProjectsMessage) noProjectsMessage.classList.remove('hidden');
+                return;
+            }
+            
+            if (noProjectsMessage) noProjectsMessage.classList.add('hidden');
+            container.innerHTML = '';
+            
+            projects.forEach(project => {
+                const isActive = project.token === activeProjectId;
+                const wordCount = project.script ? project.script.split(/\s+/).length : 0;
+                const teamCount = project.team ? project.team.length : 1;
+                const date = new Date(project.updatedAt || project.createdAt);
+                const formattedDate = formatDate(date);
+                
+                const card = document.createElement('div');
+                card.className = `project-card ${isActive ? 'active' : ''}`;
+                card.onclick = () => selectProject(project.token);
+                
+                card.innerHTML = `
+                    <div class="project-header">
+                        <div class="project-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="project-info">
+                            <div class="project-name">${project.name}</div>
+                            <div class="project-date">Updated ${formattedDate}</div>
+                        </div>
+                    </div>
+                    <div style="color: var(--gray); font-size: 0.9rem; margin-bottom: 15px;">
+                        ${project.description || 'No description'}
+                    </div>
+                    <div class="project-stats">
+                        <div class="project-stat">
+                            <div class="project-stat-value">${wordCount}</div>
+                            <div class="project-stat-label">Words</div>
+                        </div>
+                        <div class="project-stat">
+                            <div class="project-stat-value">${teamCount}</div>
+                            <div class="project-stat-label">Members</div>
+                        </div>
+                        <div class="project-stat">
+                            <div class="project-stat-value">${project.stats?.hoursSaved || 0}</div>
+                            <div class="project-stat-label">Hours</div>
+                        </div>
+                    </div>
+                    <div class="project-actions">
+                        <button class="btn btn-sm btn-outline" onclick="event.stopPropagation(); openProject('${project.token}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="event.stopPropagation(); deleteProject('${project.token}')" style="background: var(--danger); border-color: var(--danger); color: white;">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function selectProject(projectToken) {
+            activeProjectId = projectToken;
+            currentProject = projects.find(p => p.token === projectToken);
+            updateProjectsUI();
+            navigateTo('project');
+        }
+
+        function openProject(projectToken) {
+            selectProject(projectToken);
+        }
+
+        function createNewProject() {
+            const name = document.getElementById('newProjectName').value.trim();
+            const description = document.getElementById('newProjectDesc').value.trim();
+            
+            if (!name) {
+                showToast('Please enter project name', 'error');
+                return;
+            }
+            
+            const projectToken = generateProjectToken();
+            const project = {
+                id: projectToken,
+                token: projectToken,
+                name: name,
+                description: description,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                createdBy: currentUser.token,
+                script: "",
+                images: [],
+                videos: [],
+                audio: [],
+                team: [{
+                    id: currentUser.id || 'user_' + Date.now(),
+                    name: currentUser.name,
+                    role: "owner",
+                    joined: new Date().toISOString(),
+                    token: currentUser.token
+                }],
+                settings: { autoSave: true },
+                stats: { wordCount: 0, editCount: 0, hoursSaved: 0 }
+            };
+            
+            localStorage.setItem('cv_project_' + projectToken, JSON.stringify(project));
+            
+            projects.unshift(project);
+            activeProjectId = projectToken;
+            currentProject = project;
+            
+            updateProjectsUI();
+            hideNewProjectModal();
+            navigateTo('project');
+            
+            showToast(`Project "${name}" created!`, 'success');
+        }
+
+        function deleteProject(projectToken) {
+            if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
+                return;
+            }
+            
+            // Remove from localStorage
+            localStorage.removeItem('cv_project_' + projectToken);
+            
+            // Remove from projects array
+            projects = projects.filter(p => p.token !== projectToken);
+            
+            // Update current project if needed
+            if (activeProjectId === projectToken) {
+                activeProjectId = projects.length > 0 ? projects[0].token : null;
+                currentProject = projects.length > 0 ? projects[0] : null;
+            }
+            
+            updateProjectsUI();
+            updateDashboardStats();
+            
+            showToast('Project deleted', 'success');
+        }
+
+        // ====== ROUTING SYSTEM ======
+        function initRouting() {
+            window.addEventListener('hashchange', handleRoute);
+            handleRoute();
+        }
+
+        function handleRoute() {
+            const hash = window.location.hash || '#/dashboard';
+            const page = hash.split('/')[1] || 'dashboard';
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const navItem = document.querySelector(`[data-page="${page}"]`);
+            if (navItem) navItem.classList.add('active');
+            
+            // Show active page
+            document.querySelectorAll('.page').forEach(pageEl => {
+                pageEl.classList.remove('active');
+            });
+            
+            const pageElement = document.getElementById(`${page}-page`);
+            if (pageElement) pageElement.classList.add('active');
+            
+            // Load page-specific data
+            switch(page) {
+                case 'dashboard':
+                    updateDashboardStats();
+                    break;
+                case 'projects':
+                    updateProjectsUI();
+                    break;
+                case 'project':
+                    loadProjectData();
+                    break;
+                case 'team':
+                    loadTeamMembers();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+        }
+
+        function navigateTo(page) {
+            window.location.hash = `#/${page}`;
+        }
+
+        // ====== PROJECT EDITOR ======
+        function loadProjectData() {
+            const project = getCurrentProject();
+            if (!project) {
+                navigateTo('projects');
+                return;
+            }
+            
+            // Update project info
+            document.getElementById('projectTitle').textContent = project.name;
+            document.getElementById('projectDescription').textContent = project.description || 'Manage your script, media, and content';
+            document.getElementById('projectToken').value = project.token;
+            
+            // Load script
+            const scriptInput = document.getElementById('scriptInput');
+            if (scriptInput) {
+                scriptInput.value = project.script || '';
+                updateWordCount();
+                
+                // Auto-save script
+                scriptInput.addEventListener('input', function() {
+                    project.script = this.value;
+                    project.updatedAt = new Date().toISOString();
+                    updateWordCount();
+                    autoSaveProject(project);
+                });
+            }
+            
+            // Setup editor tabs
+            document.querySelectorAll('.editor-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const editor = this.dataset.editor;
+                    
+                    // Update active tab
+                    document.querySelectorAll('.editor-tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Show active editor
+                    document.querySelectorAll('.editor-content').forEach(editorEl => {
+                        editorEl.classList.add('hidden');
+                    });
+                    
+                    const editorElement = document.getElementById(`${editor}-editor`);
+                    if (editorElement) editorElement.classList.remove('hidden');
+                });
+            });
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('scriptInput')?.value || '';
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const chars = text.length;
+            
+            if (document.getElementById('wordCount')) {
+                document.getElementById('wordCount').textContent = words;
+                document.getElementById('charCount').textContent = chars;
+            }
+        }
+
+        function saveProject() {
+            const project = getCurrentProject();
+            if (!project) return;
+            
+            const scriptInput = document.getElementById('scriptInput');
+            if (scriptInput) {
+                project.script = scriptInput.value;
+                project.updatedAt = new Date().toISOString();
+                project.stats.wordCount = scriptInput.value.trim() ? scriptInput.value.trim().split(/\s+/).length : 0;
+                project.stats.editCount = (project.stats.editCount || 0) + 1;
+                
+                localStorage.setItem('cv_project_' + project.token, JSON.stringify(project));
+                updateProjectsUI();
+                updateDashboardStats();
+                showToast('Project saved successfully!', 'success');
+            }
+        }
+
+        function autoSaveProject(project) {
+            if (currentUser.settings.autoSave) {
+                localStorage.setItem('cv_project_' + project.token, JSON.stringify(project));
+            }
+        }
+
+        // ====== TEAM MANAGEMENT ======
+        function loadTeamMembers() {
+            const project = getCurrentProject();
+            if (!project) return;
+            
+            const container = document.getElementById('teamMembersList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (!project.team || project.team.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px;">
+                        <div style="width: 60px; height: 60px; background: rgba(99, 102, 241, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                            <i class="fas fa-users" style="font-size: 24px; color: var(--primary);"></i>
+                        </div>
+                        <h4 style="font-size: 16px; margin-bottom: 10px; color: var(--light);">No team members yet</h4>
+                        <p style="color: var(--gray); margin-bottom: 20px;">Invite collaborators to join your project</p>
+                        <button class="btn btn-primary" onclick="showInviteModal()">
+                            <i class="fas fa-user-plus"></i> Invite Team Members
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            project.team.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'team-card';
+                
+                const roleColors = {
+                    owner: 'linear-gradient(45deg, #f59e0b, #fbbf24)',
+                    editor: 'linear-gradient(45deg, #3b82f6, #60a5fa)',
+                    viewer: 'linear-gradient(45deg, #10b981, #34d399)'
+                };
+                
+                card.innerHTML = `
+                    <div class="member-header">
+                        <div class="member-avatar" style="background: ${roleColors[member.role] || '#94a3b8'}">
+                            ${member.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div style="flex: 1;">
+                            <h4>${member.name}</h4>
+                            <small>Joined ${formatDate(member.joined)}</small>
+                        </div>
+                        <div class="member-role" style="background: ${roleColors[member.role]?.split(',')[0] || '#94a3b8'}">
+                            ${member.role.toUpperCase()}
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <small>Token: <code style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 4px;">${member.token}</code></small>
+                    </div>
+                    ${currentUser.role === 'owner' && member.role !== 'owner' ? `
+                        <div style="display: flex; gap: 8px; margin-top: 15px;">
+                            <button class="btn" onclick="removeTeamMember('${member.id}')" 
+                                    style="background: var(--danger); padding: 8px 16px; font-size: 0.9rem;">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            updateDashboardStats();
+        }
+
+        function showInviteModal() {
+            document.getElementById('inviteModal').classList.add('active');
+            document.getElementById('memberTokenInput').focus();
+        }
+
+        function hideInviteModal() {
+            document.getElementById('inviteModal').classList.remove('active');
+            document.getElementById('memberTokenInput').value = '';
+        }
+
+        function addTeamMember() {
+            const project = getCurrentProject();
+            if (!project) return;
+            
+            // Check if user is owner
+            const userRole = project.team.find(m => m.token === currentUser.token)?.role;
+            if (userRole !== 'owner') {
+                showToast('Only project owner can add team members', 'error');
+                return;
+            }
+            
+            const token = document.getElementById('memberTokenInput').value.trim().toUpperCase();
+            const role = document.getElementById('memberRoleSelect').value;
+            
+            if (!token) {
+                showToast('Please enter a token', 'error');
+                return;
+            }
+            
+            // Check if member already exists
+            if (project.team.some(m => m.token === token)) {
+                showToast('Member already in team', 'error');
+                return;
+            }
+            
+            // Find user by token
+            const userData = localStorage.getItem('cv_user_' + token);
+            if (!userData) {
+                showToast('User not found with this token', 'error');
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            
+            project.team.push({
+                id: user.id || 'user_' + Date.now(),
+                name: user.name,
+                role: role,
+                joined: new Date().toISOString(),
+                token: token
+            });
+            
+            localStorage.setItem('cv_project_' + project.token, JSON.stringify(project));
+            loadTeamMembers();
+            hideInviteModal();
+            
+            showToast(`${user.name} added to team!`, 'success');
+        }
+
+        function removeTeamMember(memberId) {
+            const project = getCurrentProject();
+            if (!project) return;
+            
+            if (!confirm('Remove this team member?')) return;
+            
+            project.team = project.team.filter(m => m.id !== memberId);
+            localStorage.setItem('cv_project_' + project.token, JSON.stringify(project));
+            loadTeamMembers();
+            showToast('Team member removed', 'success');
+        }
+
+        // ====== SETTINGS ======
+        function loadSettings() {
+            document.getElementById('userNameInput').value = currentUser.name;
+            document.getElementById('userTokenDisplay').textContent = currentUser.token;
+            
+            const project = getCurrentProject();
+            if (project) {
+                document.getElementById('projectToken').value = project.token;
+            }
+            
+            // Set theme
+            if (currentUser.settings.theme === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        }
+
+        function saveSettings() {
+            currentUser.name = document.getElementById('userNameInput').value;
+            
+            // Update user in all projects
+            projects.forEach(project => {
+                const memberIndex = project.team.findIndex(m => m.token === currentUser.token);
+                if (memberIndex !== -1) {
+                    project.team[memberIndex].name = currentUser.name;
+                    localStorage.setItem('cv_project_' + project.token, JSON.stringify(project));
+                }
+            });
+            
+            localStorage.setItem('cv_user_' + currentUser.token, JSON.stringify(currentUser));
+            updateUI();
+            showToast('Settings saved!', 'success');
+        }
+
+        function toggleTheme(theme) {
+            if (theme === 'light') {
+                document.body.classList.add('light-mode');
+                currentUser.settings.theme = 'light';
+            } else {
+                document.body.classList.remove('light-mode');
+                currentUser.settings.theme = 'dark';
+            }
+            localStorage.setItem('cv_user_' + currentUser.token, JSON.stringify(currentUser));
+        }
+
+        function copyToken() {
+            const project = getCurrentProject();
+            if (project) {
+                navigator.clipboard.writeText(project.token);
+                showToast('Project token copied to clipboard!', 'success');
+            }
+        }
+
+        function copyProjectToken() {
+            copyToken();
+        }
+
+        function copyUserToken() {
+            navigator.clipboard.writeText(currentUser.token);
+            showToast('Personal token copied to clipboard!', 'success');
+        }
+
+        function copyGeneratedToken() {
+            navigator.clipboard.writeText(document.getElementById('generatedToken').textContent);
+            showToast('Token copied to clipboard!', 'success');
+        }
+
+        function regenerateToken() {
+            if (!confirm('Are you sure you want to regenerate your token?\n\nThis will log you out of all devices and you will need to use the new token to log in.')) return;
+            
+            const newToken = generateUserToken();
+            
+            // Update token in all projects
+            projects.forEach(project => {
+                const memberIndex = project.team.findIndex(m => m.token === currentUser.token);
+                if (memberIndex !== -1) {
+                    project.team[memberIndex].token = newToken;
+                    localStorage.setItem('cv_project_' + project.token, JSON.stringify(project));
+                }
+            });
+            
+            // Remove old user data
+            localStorage.removeItem('cv_user_' + currentUser.token);
+            localStorage.removeItem('cv_current_user');
+            
+            // Create new user data
+            currentUser.token = newToken;
+            currentUser.createdAt = new Date().toISOString();
+            
+            localStorage.setItem('cv_user_' + newToken, JSON.stringify(currentUser));
+            localStorage.setItem('cv_current_user', newToken);
+            
+            showToast('Token regenerated! Please save your new token.', 'success');
+            loadSettings();
+        }
+
+        // ====== DASHBOARD ======
+        function updateDashboardStats() {
+            if (!projects.length) return;
+            
+            // Calculate total stats across all projects
+            const totalWords = projects.reduce((sum, p) => sum + (p.stats?.wordCount || 0), 0);
+            const totalMembers = projects.reduce((sum, p) => sum + (p.team?.length || 1), 0);
+            const totalHours = projects.reduce((sum, p) => sum + (p.stats?.hoursSaved || 0), 0);
+            const totalProjects = projects.length;
+            
+            // Update DOM
+            document.getElementById('statWords').textContent = totalWords.toLocaleString();
+            document.getElementById('statMembers').textContent = totalMembers;
+            document.getElementById('statTime').textContent = totalHours;
+            document.getElementById('statProjects').textContent = totalProjects;
+            
+            // Update user info
+            updateUI();
+        }
+
+        // ====== UI HELPERS ======
+        function updateUI() {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const messageEl = document.getElementById('toastMessage');
+            
+            messageEl.textContent = message;
+            
+            // Set color based on type
+            const colors = {
+                success: '#10b981',
+                error: '#ef4444',
+                warning: '#f59e0b'
+            };
+            
+            toast.style.background = colors[type] || colors.success;
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showNewProjectModal() {
+            document.getElementById('newProjectModal').classList.add('active');
+            document.getElementById('newProjectName').focus();
+        }
+
+        function hideNewProjectModal() {
+            document.getElementById('newProjectModal').classList.remove('active');
+            document.getElementById('newProjectName').value = '';
+            document.getElementById('newProjectDesc').value = '';
+        }
+
+        // ====== UTILITY FUNCTIONS ======
+        function formatDate(date) {
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) return 'today';
+            if (days === 1) return 'yesterday';
+            if (days < 7) return `${days} days ago`;
+            if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function exportCurrentProject() {
+            const project = getCurrentProject();
+            if (!project) {
+                showToast('No project selected', 'error');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(project, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `creator-vault-${project.name}-${Date.now()}.json`;
+            link.click();
+            
+            showToast('Project exported!', 'success');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('cv_current_user');
+                window.location.reload();
+            }
+        }
+
+        function startAutoSave() {
+            if (autoSaveInterval) {
+                clearInterval(autoSaveInterval);
+            }
+            
+            autoSaveInterval = setInterval(() => {
+                if (currentUser && currentUser.settings.autoSave) {
+                    const project = getCurrentProject();
+                    if (project) {
+                        autoSaveProject(project);
+                    }
+                }
+            }, 30000); // Save every 30 seconds
+        }
+
+        // ====== INITIALIZATION ======
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            initRouting();
+            
+            // Auto-update stats every 5 seconds
+            setInterval(updateDashboardStats, 5000);
+            
+            // Enter key support for login forms
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    if (document.getElementById('loginToken')?.contains(e.target)) {
+                        loginWithToken();
+                    }
+                    if (document.getElementById('registerName')?.contains(e.target)) {
+                        registerUser();
+                    }
+                    if (document.getElementById('memberTokenInput')?.contains(e.target)) {
+                        addTeamMember();
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>
-  
+
+    
